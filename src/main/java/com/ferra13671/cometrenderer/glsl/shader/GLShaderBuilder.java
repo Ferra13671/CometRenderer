@@ -58,9 +58,21 @@ public class GLShaderBuilder<T> extends Builder<GLShader> {
         return this;
     }
 
-    @NonNull
     public <S> GLShaderBuilder<T> tag(@NonNull Tag<S> tag, S value) {
         this.registry.set(tag, value);
+
+        return this;
+    }
+
+    @API(status = API.Status.MAINTAINED, since = "3.1")
+    public <S> GLShaderBuilder<T> tag(@NonNull Tag<S> tag, S value, boolean saveAfterBuild) {
+        this.registry.set(tag, value);
+
+        if (saveAfterBuild)
+            this.registry.get(CometTags.TAGS_TO_COPY).ifPresent(l -> {
+                if (!l.contains(tag))
+                    l.add(tag);
+            });
 
         return this;
     }
