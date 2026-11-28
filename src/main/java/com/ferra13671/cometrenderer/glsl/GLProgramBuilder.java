@@ -16,6 +16,7 @@ import org.apiguardian.api.API;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -90,8 +91,14 @@ public class GLProgramBuilder extends Builder<GLProgram> {
         return this;
     }
 
+    @API(status = API.Status.MAINTAINED, since = "2.5")
     public <S> S getFromTag(Tag<S> tag) {
         return this.registry.get(tag).orElseThrow();
+    }
+
+    @API(status = API.Status.MAINTAINED, since = "3.1")
+    public <S> Optional<S> getFromTagOptional(Tag<S> tag) {
+        return this.registry.get(tag);
     }
 
     @API(status = API.Status.MAINTAINED, since = "3.1")
