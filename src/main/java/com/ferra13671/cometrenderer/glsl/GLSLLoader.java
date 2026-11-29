@@ -12,15 +12,6 @@ import java.util.stream.Collectors;
 
 @API(status = API.Status.MAINTAINED, since = "1.1")
 public abstract class GLSLLoader<T> {
-    public static final GLSLLoader<String> IN_JAR = new GLSLLoader<>() {
-        @Override
-        public String load(String path) throws Exception {
-            InputStream inputStream = getClass().getClassLoader().getResourceAsStream(path);
-            String content = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8)).lines().collect(Collectors.joining("\n"));
-            inputStream.close();
-            return content;
-        }
-    };
     public static final GLSLLoader<InputStream> INPUT_STREAM = new GLSLLoader<>() {
         @Override
         public String load(InputStream path) throws Exception {
@@ -29,13 +20,20 @@ public abstract class GLSLLoader<T> {
             return content;
         }
     };
+    public static final GLSLLoader<String> IN_JAR = new GLSLLoader<>() {
+        @Override
+        public String load(String path) throws Exception {
+            InputStream inputStream = getClass().getClassLoader().getResourceAsStream(path);
+
+            return INPUT_STREAM.getContent(inputStream);
+        }
+    };
     public static final GLSLLoader<URI> URI = new GLSLLoader<>() {
         @Override
         public String load(URI path) throws Exception {
             InputStream inputStream = path.toURL().openStream();
-            String content = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8)).lines().collect(Collectors.joining("\n"));
-            inputStream.close();
-            return content;
+
+            return INPUT_STREAM.getContent(inputStream);
         }
     };
     public static final GLSLLoader<String> STRING = new GLSLLoader<>() {
