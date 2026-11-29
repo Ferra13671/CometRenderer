@@ -93,18 +93,20 @@ public class HelloTriangle {
     }
 
     void createProgram() {
-        GLShader vertexShader = GLShader.builder(GLSLLoader.STRING)
+        GLShader vertexShader = GLShader.builder()
                 .info(
                         "vertex-shader",
+                        GLSLLoader.STRING,
                         vertexShaderSrc,
                         ShaderType.Vertex
                 )
                 .uniform("matrix", UniformType.MATRIX4)
                 .build();
 
-        GLShader fragmentShader = GLShader.builder(GLSLLoader.STRING)
+        GLShader fragmentShader = GLShader.builder()
                 .info(
                         "fragment-shader",
+                        GLSLLoader.STRING,
                         fragmentShaderSrc,
                         ShaderType.Fragment
                 )

@@ -26,8 +26,14 @@ public record GLShader(String name, int id, ShaderType shaderType, Registry regi
         CometRenderer.getDevice().deleteShader(id());
     }
 
-    @API(status = API.Status.MAINTAINED, since = "3.0")
-    public static <T> GLShaderBuilder<T> builder(GLSLLoader<T> loader) {
-        return new GLShaderBuilder<>(loader);
+    @API(status = API.Status.DEPRECATED, since = "3.1")
+    @Deprecated(forRemoval = true)
+    public static <T> GLShaderBuilder builder(GLSLLoader<T> loader) {
+        return new GLShaderBuilder(loader);
+    }
+
+    @API(status = API.Status.MAINTAINED, since = "3.1")
+    public static GLShaderBuilder builder() {
+        return new GLShaderBuilder(null);
     }
 }

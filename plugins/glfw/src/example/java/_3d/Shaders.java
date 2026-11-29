@@ -6,9 +6,10 @@ import com.ferra13671.cometrenderer.glsl.shader.ShaderType;
 import com.ferra13671.cometrenderer.glsl.uniform.UniformType;
 
 public class Shaders {
-    public final GLShader positionVertex = GLShader.builder(GLSLLoader.STRING)
+    public final GLShader positionVertex = GLShader.builder()
             .info(
                     "position_vertex",
+                    GLSLLoader.STRING,
                     """
                     #version 330 core
                     
@@ -26,9 +27,10 @@ public class Shaders {
             .uniform("projection", UniformType.MATRIX4)
             .uniform("view", UniformType.MATRIX4)
             .build();
-    public final GLShader positionFragment = GLShader.builder(GLSLLoader.STRING)
+    public final GLShader positionFragment = GLShader.builder()
             .info(
                     "position_fragment",
+                    GLSLLoader.STRING,
                     """
                     #version 330 core
                     
@@ -45,9 +47,10 @@ public class Shaders {
                     ShaderType.Fragment
             )
             .build();
-    public final GLShader defaultMaterialVertex = GLShader.builder(GLSLLoader.STRING)
+    public final GLShader defaultMaterialVertex = GLShader.builder()
             .info(
                     "default_material_vertex",
+                    GLSLLoader.STRING,
                     """
                             #version 330 core
                             
@@ -79,9 +82,10 @@ public class Shaders {
             .uniform("view", UniformType.MATRIX4)
             .uniform("lightSpaceMatrix", UniformType.MATRIX4)
             .build();
-    public final GLShader instancedMaterialVertex = GLShader.builder(GLSLLoader.STRING)
+    public final GLShader instancedMaterialVertex = GLShader.builder()
             .info(
                     "default_material_vertex",
+                    GLSLLoader.STRING,
                     """
                             #version 330 core
                             
@@ -114,9 +118,10 @@ public class Shaders {
             .uniform("view", UniformType.MATRIX4)
             .uniform("lightSpaceMatrix", UniformType.MATRIX4)
             .build();
-    public final GLShader defaultMaterialFragment = GLShader.builder(GLSLLoader.STRING)
+    public final GLShader defaultMaterialFragment = GLShader.builder()
             .info(
                     "default_material_fragment",
+                    GLSLLoader.STRING,
                           """
                           #version 330 core
                           
@@ -181,9 +186,10 @@ public class Shaders {
             .uniform("sunVector", UniformType.VEC3)
             .uniform("compression", UniformType.FLOAT)
             .build();
-    public final GLShader defaultMaterialShadowVertex = GLShader.builder(GLSLLoader.STRING)
+    public final GLShader defaultMaterialShadowVertex = GLShader.builder()
             .info(
                     "default_material_vertex",
+                    GLSLLoader.STRING,
                     """
                             #version 330 core
                             
@@ -227,9 +233,10 @@ public class Shaders {
             .uniform("lightSpaceMatrix", UniformType.MATRIX4)
             .uniform("compression", UniformType.FLOAT)
             .build();
-    public final GLShader instancedMaterialShadowVertex = GLShader.builder(GLSLLoader.STRING)
+    public final GLShader instancedMaterialShadowVertex = GLShader.builder()
             .info(
                     "default_material_vertex",
+                    GLSLLoader.STRING,
                     """
                             #version 330 core
                             
@@ -274,9 +281,10 @@ public class Shaders {
             .uniform("lightSpaceMatrix", UniformType.MATRIX4)
             .uniform("compression", UniformType.FLOAT)
             .build();
-    public final GLShader shadowTextureFragment = GLShader.builder(GLSLLoader.STRING)
+    public final GLShader shadowTextureFragment = GLShader.builder()
             .info(
                     "shadow_texture_fragment",
+                    GLSLLoader.STRING,
                     """
                     #version 330 core
                     

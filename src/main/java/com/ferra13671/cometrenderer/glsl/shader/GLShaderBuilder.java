@@ -22,17 +22,20 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 @API(status = API.Status.MAINTAINED, since = "3.0")
-public class GLShaderBuilder<T> extends Builder<GLShader> {
+public class GLShaderBuilder extends Builder<GLShader> {
+    private static final Tag<GLSLLoader<?>> GLSL_LOADER = new Tag<>("glsl-loader");
+
     private final Registry registry = new Registry();
-    private final GLSLLoader<T> loader;
     private GLSLFileEntry entry;
     private ShaderType type;
-    private Consumer<GLShaderBuilder<T>> beforeBuildConsumer;
+    private Consumer<GLShaderBuilder> beforeBuildConsumer;
 
-    GLShaderBuilder(GLSLLoader<T> loader) {
+    GLShaderBuilder(GLSLLoader<?> loader) {
         super("shader");
 
-        this.loader = loader;
+        if (loader != null)
+            this.registry.setImmutable(GLSL_LOADER, loader);
+
         this.registry.setImmutable(CometTags.UNIFORMS, new HashMap<>());
         this.registry.setImmutable(CometTags.TAGS_TO_COPY, new ArrayList<>() {{
             add(CometTags.UNIFORMS);
@@ -42,13 +45,21 @@ public class GLShaderBuilder<T> extends Builder<GLShader> {
             extension.onCreateGLSLBuilder(this.registry);
     }
 
-    @NonNull
-    public GLShaderBuilder<T> info(String name, T shaderPath, ShaderType type) {
-        return info(GLSLFileEntry.load(name, this.loader, shaderPath), type);
+    @API(status = API.Status.DEPRECATED, since = "3.1")
+    @Deprecated(forRemoval = true)
+    public <T> GLShaderBuilder info(@NonNull String name, @NonNull T shaderPath, @NonNull ShaderType type) {
+        GLSLLoader<?> loader = this.registry.get(GLSL_LOADER).orElse(null);
+        assertNotNull(loader, "glsl loader");
+
+        return info(name, (GLSLLoader<T>) loader, shaderPath, type);
     }
 
-    @NonNull
-    public GLShaderBuilder<T> info(GLSLFileEntry entry, ShaderType type) {
+    @API(status = API.Status.MAINTAINED)
+    public <T> GLShaderBuilder info(@NonNull String name, @NonNull GLSLLoader<T> loader, @NonNull T shaderPath, @NonNull ShaderType type) {
+        return info(GLSLFileEntry.load(name, loader, shaderPath), type);
+    }
+
+    public GLShaderBuilder info(@NonNull GLSLFileEntry entry, @NonNull ShaderType type) {
         if (!GLCapabilities.supportsShader(type))
             ErrorHandlers.onUnsupportedShader(type);
 
@@ -58,12 +69,12 @@ public class GLShaderBuilder<T> extends Builder<GLShader> {
         return this;
     }
 
-    public <S> GLShaderBuilder<T> tag(@NonNull Tag<S> tag, S value) {
+    public <S> GLShaderBuilder tag(@NonNull Tag<S> tag, S value) {
         return tag(tag, value, false);
     }
 
     @API(status = API.Status.MAINTAINED, since = "3.1")
-    public <S> GLShaderBuilder<T> tag(@NonNull Tag<S> tag, S value, boolean saveAfterBuild) {
+    public <S> GLShaderBuilder tag(@NonNull Tag<S> tag, S value, boolean saveAfterBuild) {
         this.registry.set(tag, value);
 
         if (saveAfterBuild)
@@ -86,14 +97,14 @@ public class GLShaderBuilder<T> extends Builder<GLShader> {
     }
 
     @API(status = API.Status.MAINTAINED, since = "3.1")
-    public GLShaderBuilder<T> beforeBuildConsumer(Consumer<GLShaderBuilder<T>> consumer) {
+    public GLShaderBuilder beforeBuildConsumer(Consumer<GLShaderBuilder> consumer) {
         this.beforeBuildConsumer = consumer;
 
         return this;
     }
 
     @NonNull
-    public <S extends GLUniform> GLShaderBuilder<T> uniform(String name, UniformType<S> uniformType) {
+    public <S extends GLUniform> GLShaderBuilder uniform(String name, UniformType<S> uniformType) {
         Map<String, UniformType<?>> uniforms = this.registry.get(CometTags.UNIFORMS).orElseThrow();
 
         if (uniforms.containsKey(name))
@@ -104,7 +115,7 @@ public class GLShaderBuilder<T> extends Builder<GLShader> {
     }
 
     @NonNull
-    public GLShaderBuilder<T> sampler(String name) {
+    public GLShaderBuilder sampler(String name) {
         uniform(name, UniformType.SAMPLER);
         return this;
     }
