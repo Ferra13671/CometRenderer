@@ -73,9 +73,7 @@ public class GLProgramBuilder extends Builder<GLProgram> {
     }
 
     public <S> GLProgramBuilder tag(@NonNull Tag<S> tag, S value) {
-        this.registry.set(tag, value);
-
-        return this;
+        return tag(tag, value, false);
     }
 
     @API(status = API.Status.MAINTAINED, since = "3.1")

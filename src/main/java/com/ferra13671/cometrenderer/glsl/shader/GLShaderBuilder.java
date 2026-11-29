@@ -29,7 +29,6 @@ public class GLShaderBuilder<T> extends Builder<GLShader> {
     private ShaderType type;
     private Consumer<GLShaderBuilder<T>> beforeBuildConsumer;
 
-
     GLShaderBuilder(GLSLLoader<T> loader) {
         super("shader");
 
@@ -60,9 +59,7 @@ public class GLShaderBuilder<T> extends Builder<GLShader> {
     }
 
     public <S> GLShaderBuilder<T> tag(@NonNull Tag<S> tag, S value) {
-        this.registry.set(tag, value);
-
-        return this;
+        return tag(tag, value, false);
     }
 
     @API(status = API.Status.MAINTAINED, since = "3.1")
@@ -116,6 +113,9 @@ public class GLShaderBuilder<T> extends Builder<GLShader> {
     public GLShader build() {
         if (this.beforeBuildConsumer != null)
             this.beforeBuildConsumer.accept(this);
+
+        assertNotNull(this.entry, "info");
+        assertNotNull(this.type, "info");
 
         return CometCompiler.compileShader(this.entry, this.type, this.registry);
     }
