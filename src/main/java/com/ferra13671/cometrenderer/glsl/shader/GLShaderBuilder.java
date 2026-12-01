@@ -16,10 +16,7 @@ import com.ferra13671.cometrenderer.utils.tag.Tag;
 import lombok.NonNull;
 import org.apiguardian.api.API;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Consumer;
 
 @API(status = API.Status.MAINTAINED, since = "3.0")
@@ -37,7 +34,7 @@ public class GLShaderBuilder extends Builder<GLShader> {
         if (loader != null)
             this.registry.setImmutable(GLSL_LOADER, loader);
 
-        this.registry.setImmutable(CometTags.UNIFORMS, new HashMap<>());
+        this.registry.setImmutable(CometTags.UNIFORMS, new LinkedHashMap<>());
         this.registry.setImmutable(CometTags.TAGS_TO_COPY, new ArrayList<>() {{
             add(CometTags.UNIFORMS);
         }});
