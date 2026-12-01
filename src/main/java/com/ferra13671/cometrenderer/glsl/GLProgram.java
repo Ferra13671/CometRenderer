@@ -1,7 +1,7 @@
 package com.ferra13671.cometrenderer.glsl;
 
 import com.ferra13671.cometrenderer.CometRenderer;
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.glsl.compiler.CometCompiler;
 import com.ferra13671.cometrenderer.glsl.uniform.uniforms.buffer.BufferUniform;
 import com.ferra13671.cometrenderer.glsl.uniform.GLUniform;
@@ -108,7 +108,7 @@ public class GLProgram implements Program {
     public <T extends GLUniform> T getUniform(String name, UniformType<T> type) {
         T uniform = getUniformNullable(name, type);
         if (uniform == null)
-            ErrorHandlers.onNoSuchUniform(name, this.name);
+            throw Exceptions.noSuchUniform(name, this.name);
         return uniform;
     }
 
@@ -160,7 +160,7 @@ public class GLProgram implements Program {
     public SamplerUniform getSampler(int samplerId) {
         SamplerUniform sampler = getSamplerNullable(samplerId);
         if (sampler == null)
-            ErrorHandlers.onNoSuchUniform("Sampler[" + samplerId + "]", this.name);
+            throw Exceptions.noSuchUniform("Sampler[" + samplerId + "]", this.name);
         return sampler;
     }
 

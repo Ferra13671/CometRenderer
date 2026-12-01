@@ -1,6 +1,6 @@
 package com.ferra13671.cometrenderer.glsl;
 
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import org.apiguardian.api.API;
 
 import java.io.BufferedReader;
@@ -45,11 +45,11 @@ public abstract class GLSLLoader<T> {
 
     @API(status = API.Status.MAINTAINED, since = "1.9")
     public String getContent(T path) {
-        String content = null;
+        String content;
         try {
             content = load(path);
         } catch (Exception e) {
-            ErrorHandlers.onLoadGLSLContentException(e);
+            throw Exceptions.loadGLSLContentFailed(e);
         }
         return content;
     }

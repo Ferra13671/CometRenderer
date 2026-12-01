@@ -40,7 +40,7 @@ public class Config {
     public static class ConfigBuilder {
         public ConfigBuilder minimumOpenGLVersion(GLVersion version) {
             if (version.id < GLVersion.GL33.id) {
-                ErrorHandlers.onSetUnsupportedOpenGLVersion(version, GLVersion.GL33);
+                throw Exceptions.setUnsupportedOpenGLVersion(version, GLVersion.GL33);
             } else {
                 this.minimumOpenGLVersion$value = version;
                 this.minimumOpenGLVersion$set = true;

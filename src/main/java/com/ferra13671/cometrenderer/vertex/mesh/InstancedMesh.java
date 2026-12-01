@@ -1,6 +1,6 @@
 package com.ferra13671.cometrenderer.vertex.mesh;
 
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormatType;
 import com.ferra13671.cometrenderer.vertex.format.instanced.InstancedVertexFormat;
 import org.apiguardian.api.API;
@@ -27,18 +27,18 @@ public record InstancedMesh(
         Objects.requireNonNull(vertexFormat, "vertexFormat");
 
         if (perVertexMesh.getVertexFormat().getType() != VertexFormatType.PerVertex)
-            ErrorHandlers.onWrongVertexFormatType(perVertexMesh.getVertexFormat().getType(), VertexFormatType.PerVertex);
+            throw Exceptions.wrongVertexFormatType(perVertexMesh.getVertexFormat().getType(), VertexFormatType.PerVertex);
         if (perInstanceMesh.getVertexFormat().getType() != VertexFormatType.PerInstance)
-            ErrorHandlers.onWrongVertexFormatType(perInstanceMesh.getVertexFormat().getType(), VertexFormatType.PerInstance);
+            throw Exceptions.wrongVertexFormatType(perInstanceMesh.getVertexFormat().getType(), VertexFormatType.PerInstance);
 
         if (vertexFormat.getPerVertexFormat() != perVertexMesh.getVertexFormat())
-            ErrorHandlers.onMeshStructureException("vertexFormat.getPerVertexFormat() must match perVertexMesh.getVertexFormat()");
+            throw Exceptions.badMeshStructure("vertexFormat.getPerVertexFormat() must match perVertexMesh.getVertexFormat()");
         if (vertexFormat.getPerInstanceFormat() != perInstanceMesh.getVertexFormat())
-            ErrorHandlers.onMeshStructureException("vertexFormat.getPerInstanceFormat() must match perInstanceMesh.getVertexFormat()");
+            throw Exceptions.badMeshStructure("vertexFormat.getPerInstanceFormat() must match perInstanceMesh.getVertexFormat()");
 
         int available = perInstanceMesh.getVertexCount();
         if (instanceCount < 0 || instanceCount > available)
-            ErrorHandlers.onMeshStructureException(String.format("instanceCount(%d) must be in [0, %d]", instanceCount, available));
+            throw Exceptions.badMeshStructure(String.format("instanceCount(%d) must be in [0, %d]", instanceCount, available));
     }
 
     @Override

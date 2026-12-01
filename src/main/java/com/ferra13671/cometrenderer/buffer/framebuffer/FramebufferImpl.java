@@ -1,7 +1,7 @@
 package com.ferra13671.cometrenderer.buffer.framebuffer;
 
 import com.ferra13671.cometrenderer.CometRenderer;
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.texture.ColorMode;
 import com.ferra13671.cometrenderer.texture.GLTexture;
 import com.ferra13671.cometrenderer.texture.TextureFiltering;
@@ -47,7 +47,7 @@ public class FramebufferImpl implements Framebuffer {
         this.clearStencil = framebufferInfo.getClearStencil();
 
         if (!isUseColor() && !isUseDepth())
-            ErrorHandlers.onUnsupportedFramebufferConfiguration(this.name, "framebuffer must have at least a color or depth texture");
+            throw Exceptions.unsupportedFramebufferConfiguration(this.name, "framebuffer must have at least a color or depth texture");
 
         resize(framebufferInfo.getWidth(), framebufferInfo.getHeight());
     }

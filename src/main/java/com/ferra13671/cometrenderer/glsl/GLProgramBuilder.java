@@ -1,7 +1,8 @@
 package com.ferra13671.cometrenderer.glsl;
 
 import com.ferra13671.cometrenderer.CometTags;
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
+import com.ferra13671.cometrenderer.Warnings;
 import com.ferra13671.cometrenderer.glsl.compiler.CometCompiler;
 import com.ferra13671.cometrenderer.glsl.compiler.CompilerExtension;
 import com.ferra13671.cometrenderer.glsl.shader.GLShader;
@@ -66,7 +67,7 @@ public class GLProgramBuilder extends Builder<GLProgram> {
 
         String containsShaderName = compiledShaders.containsKey(shaderType) ? compiledShaders.get(shaderType).name() : null;
         if (containsShaderName != null)
-            ErrorHandlers.onDoubleShaderAddition(shader.name(), shaderType, containsShaderName);
+            Warnings.onDoubleShaderAddition(shader.name(), shaderType, containsShaderName);
 
         compiledShaders.put(shader.shaderType(), shader);
         return this;
@@ -121,7 +122,7 @@ public class GLProgramBuilder extends Builder<GLProgram> {
         Map<String, UniformType<?>> uniforms = this.registry.get(CometTags.UNIFORMS).orElseThrow();
 
         if (uniforms.containsKey(name))
-            ErrorHandlers.onDoubleUniformAddition(name);
+            Warnings.onDoubleUniformAddition(name);
 
         uniforms.put(name, uniformType);
         return this;
@@ -155,9 +156,9 @@ public class GLProgramBuilder extends Builder<GLProgram> {
 
         if (!compiledShaders.containsKey(ShaderType.Compute)) {
             if (!compiledShaders.containsKey(ShaderType.Vertex))
-                ErrorHandlers.onIllegalBuilderArgument(String.format("Missing vertex shader in program '%s'.", this.registry.get(CometTags.NAME).orElseThrow()));
+                throw Exceptions.illegalBuilderArgument(String.format("Missing vertex shader in program '%s'.", this.registry.get(CometTags.NAME).orElseThrow()));
             if (!compiledShaders.containsKey(ShaderType.Fragment))
-                ErrorHandlers.onIllegalBuilderArgument(String.format("Missing fragment shader in program '%s'.", this.registry.get(CometTags.NAME).orElseThrow()));
+                throw Exceptions.illegalBuilderArgument(String.format("Missing fragment shader in program '%s'.", this.registry.get(CometTags.NAME).orElseThrow()));
         }
         return CometCompiler.compileProgram(this.registry);
     }

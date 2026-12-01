@@ -2,7 +2,7 @@ package com.ferra13671.cometrenderer.plugins.bettercompiler.processors;
 
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.CometTags;
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Warnings;
 import com.ferra13671.cometrenderer.glsl.compiler.CompilerExtension;
 import com.ferra13671.cometrenderer.glsl.compiler.GLSLContent;
 import com.ferra13671.cometrenderer.glsl.compiler.GLSLFileEntry;
@@ -60,7 +60,7 @@ public class ShaderLibraryProcessor {
 
                     shaderLib.getRegistry().get(CometTags.UNIFORMS).orElseThrow().forEach((s1, uniformType) -> {
                         if (uniforms.containsKey(s1))
-                            ErrorHandlers.onDoubleUniformAddition(s1);
+                            Warnings.onDoubleUniformAddition(s1);
 
                         uniforms.put(s1, uniformType);
                     });

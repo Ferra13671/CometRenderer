@@ -1,6 +1,6 @@
 package com.ferra13671.cometrenderer.vertex.element;
 
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import lombok.Builder;
 import org.apiguardian.api.API;
 import org.joml.*;
@@ -423,7 +423,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
     public void verify() {
         for (ElementTypeVerifier verifier : ElementTypeVerifier.verifiers)
             if (!verifier.verifyFunction.apply(this))
-                ErrorHandlers.onIllegalVertexElementStructure(this, verifier.messageFunction.apply(this));
+                throw Exceptions.illegalVertexElementStructure(this, verifier.messageFunction.apply(this));
     }
 
     @API(status = API.Status.EXPERIMENTAL, since = "3.1")

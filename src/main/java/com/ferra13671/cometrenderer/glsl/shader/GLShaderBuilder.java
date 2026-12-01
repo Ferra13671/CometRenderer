@@ -1,8 +1,9 @@
 package com.ferra13671.cometrenderer.glsl.shader;
 
+import com.ferra13671.cometrenderer.Warnings;
 import com.ferra13671.cometrenderer.glsl.GLSLLoader;
 import com.ferra13671.cometrenderer.CometTags;
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.glsl.compiler.CometCompiler;
 import com.ferra13671.cometrenderer.glsl.compiler.CompilerExtension;
 import com.ferra13671.cometrenderer.glsl.compiler.GLSLFileEntry;
@@ -61,7 +62,7 @@ public class GLShaderBuilder extends Builder<GLShader> {
 
     public GLShaderBuilder info(@NonNull GLSLFileEntry entry, @NonNull ShaderType type) {
         if (!GLCapabilities.supportsShader(type))
-            ErrorHandlers.onUnsupportedShader(type);
+            throw Exceptions.unsupportedShader(type);
 
         this.entry = entry;
         this.type = type;
@@ -108,7 +109,7 @@ public class GLShaderBuilder extends Builder<GLShader> {
         Map<String, UniformType<?>> uniforms = this.registry.get(CometTags.UNIFORMS).orElseThrow();
 
         if (uniforms.containsKey(name))
-            ErrorHandlers.onDoubleUniformAddition(name);
+            Warnings.onDoubleUniformAddition(name);
 
         uniforms.put(name, uniformType);
         return this;

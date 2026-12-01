@@ -2,7 +2,7 @@ package com.ferra13671.cometrenderer.vertex.format;
 
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.CometTags;
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.utils.Builder;
 import com.ferra13671.cometrenderer.vertex.element.VertexElement;
 import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
@@ -42,7 +42,7 @@ public final class VertexFormatBuilder extends Builder<VertexFormat> {
 
         int maxElements = CometRenderer.getRegistry().get(CometTags.MAX_VERTEX_ELEMENTS).orElseThrow();
         if (this.elementsInfo.size() > maxElements)
-            ErrorHandlers.onVertexFormatOverflow(maxElements);
+            throw Exceptions.vertexFormatOverflow(maxElements);
 
         return this;
     }

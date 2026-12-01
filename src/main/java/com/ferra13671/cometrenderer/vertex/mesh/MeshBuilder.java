@@ -1,6 +1,6 @@
 package com.ferra13671.cometrenderer.vertex.mesh;
 
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.buffer.allocator.IAllocator;
 import com.ferra13671.cometrenderer.utils.Builder;
 import com.ferra13671.cometrenderer.vertex.DrawMode;
@@ -67,7 +67,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
      */
     private void assertNotBuilt() {
         if (this.built)
-            ErrorHandlers.onMeshBuilderAlreadyBuilt();
+            throw new IllegalStateException("MeshBuilder has been already built.");
     }
 
     @Override
@@ -88,8 +88,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
     public Mesh build() {
         Mesh mesh = buildNullable();
         if (mesh == null) {
-            ErrorHandlers.onEmptyMeshBuilder();
-            return null;
+            throw new IllegalStateException("MeshBuilder was empty.");
         } else {
             return mesh;
         }
@@ -137,8 +136,8 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
 
     private void assertVertexStructure() {
         if (this.vertexCount != 0 && this.currentMask != 0) {
-            String string = this.vertexFormat.getElementsFromMask(this.currentMask).map(this.vertexFormat::getElementName).collect(Collectors.joining(", "));
-            ErrorHandlers.onBadVertexStructure(string);
+            String missingElements = this.vertexFormat.getElementsFromMask(this.currentMask).map(this.vertexFormat::getElementName).collect(Collectors.joining(", "));
+            throw Exceptions.badVertexStructure(missingElements);
         }
     }
 
@@ -159,8 +158,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
             long l = this.vertexPointer;
 
             if (l == -1L) {
-                ErrorHandlers.onMeshBuilderNotBuildingVertex();
-                return -1L;
+                throw new IllegalStateException("Not currently building vertex.");
             } else {
                 return l + this.elementOffsets[element.getId()];
             }
@@ -170,7 +168,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
     @Override
     public IMeshBuilder beginInstance() {
         if (this.vertexFormat.getType() != VertexFormatType.PerInstance)
-            ErrorHandlers.onMeshStructureException("nextVertex() supports only for per-vertex meshes");
+            throw Exceptions.badMeshStructure("nextVertex() supports only for per-vertex meshes");
 
         beginVertex();
 
@@ -180,7 +178,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
     @Override
     public MeshBuilder vertex(float x, float y, float z) {
         if (this.vertexFormat.getType() != VertexFormatType.PerVertex)
-            ErrorHandlers.onMeshStructureException("vertex(x, y, z) supports only for per-vertex meshes");
+            throw Exceptions.badMeshStructure("vertex(x, y, z) supports only for per-vertex meshes");
 
         long l = beginVertex() + this.elementOffsets[0];
 
@@ -194,7 +192,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
     @Override
     public MeshBuilder vertex(Matrix4f matrix4f, float x, float y, float z) {
         if (this.vertexFormat.getType() != VertexFormatType.PerVertex)
-            ErrorHandlers.onMeshStructureException("vertex(matrix4f, x, y, z) supports only for per-vertex meshes");
+            throw Exceptions.badMeshStructure("vertex(matrix4f, x, y, z) supports only for per-vertex meshes");
 
         this.tempVector.set(x, y, z).mulPosition(matrix4f);
         return vertex(this.tempVector.x, this.tempVector.y, this.tempVector.z);

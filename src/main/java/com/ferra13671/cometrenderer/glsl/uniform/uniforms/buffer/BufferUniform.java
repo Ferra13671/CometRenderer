@@ -1,6 +1,6 @@
 package com.ferra13671.cometrenderer.glsl.uniform.uniforms.buffer;
 
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.buffer.GpuBuffer;
 import com.ferra13671.cometrenderer.glsl.GLProgram;
 import com.ferra13671.cometrenderer.glsl.uniform.GLUniform;
@@ -39,7 +39,7 @@ public class BufferUniform extends GLUniform {
 
         this.bufferIndex = GL31.glGetUniformBlockIndex(program.getId(), name);
         if (this.bufferIndex == -1)
-            ErrorHandlers.onNoSuchUniform(name, program.getName());
+            throw Exceptions.noSuchUniform(name, program.getName());
     }
 
     public void set(GpuBuffer buffer) {

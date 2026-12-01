@@ -1,8 +1,8 @@
 package com.ferra13671.cometrenderer.plugins.bettercompiler;
 
+import com.ferra13671.cometrenderer.Warnings;
 import com.ferra13671.cometrenderer.glsl.GLSLLoader;
 import com.ferra13671.cometrenderer.CometTags;
-import com.ferra13671.cometrenderer.ErrorHandlers;
 import com.ferra13671.cometrenderer.glsl.compiler.GLSLContent;
 import com.ferra13671.cometrenderer.glsl.compiler.GLSLFileEntry;
 import com.ferra13671.cometrenderer.plugins.bettercompiler.processors.ShaderLibraryProcessor;
@@ -53,7 +53,7 @@ public class GLShaderLibraryBuilder<T> extends Builder<GLSLFileEntry> {
     @NonNull
     public <S extends GLUniform> GLShaderLibraryBuilder<T> uniform(String name, UniformType<S> uniformType) {
         if (this.uniforms.containsKey(name))
-            ErrorHandlers.onDoubleUniformAddition(name);
+            Warnings.onDoubleUniformAddition(name);
 
         this.uniforms.put(name, uniformType);
         return this;

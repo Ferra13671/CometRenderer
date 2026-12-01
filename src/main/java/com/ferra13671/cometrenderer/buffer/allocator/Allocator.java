@@ -1,6 +1,6 @@
 package com.ferra13671.cometrenderer.buffer.allocator;
 
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
@@ -21,11 +21,10 @@ public class Allocator implements IAllocator {
     }
 
     public long allocate(int size) {
-        if (this.closed)
-            ErrorHandlers.onAllocatorClosed();
+        assertClosed();
 
         if (this.offset + size > this.size)
-            ErrorHandlers.onAllocatorOverflow(size, this.size, this.size - this.offset);
+            throw Exceptions.allocatorOverflow(size, this.size, this.size - this.offset);
 
         long address = this.offset;
         this.offset += size;
@@ -34,27 +33,29 @@ public class Allocator implements IAllocator {
 
     @Override
     public boolean isEmpty() {
-        if (this.closed)
-            ErrorHandlers.onAllocatorClosed();
+        assertClosed();
 
         return this.offset == 0L;
     }
 
     @Override
     public void clear() {
-        if (this.closed)
-            ErrorHandlers.onAllocatorClosed();
+        assertClosed();
 
         this.offset = 0L;
     }
 
     @Override
     public ByteBuffer getBuffer() {
-        if (this.closed)
-            ErrorHandlers.onAllocatorClosed();
+        assertClosed();
 
         this.cachedBuffer.limit((int) this.offset);
         return this.cachedBuffer;
+    }
+
+    private void assertClosed() {
+        if (this.closed)
+            throw new IllegalStateException("Allocator is closed.");
     }
 
     @Override

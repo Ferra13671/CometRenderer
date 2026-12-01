@@ -2,7 +2,8 @@ package com.ferra13671.cometrenderer.glsl.compiler;
 
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.CometTags;
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
+import com.ferra13671.cometrenderer.Warnings;
 import com.ferra13671.cometrenderer.glsl.uniform.GLUniform;
 import com.ferra13671.cometrenderer.glsl.uniform.uniforms.buffer.BufferUniform;
 import com.ferra13671.cometrenderer.glsl.uniform.uniforms.SamplerUniform;
@@ -30,7 +31,7 @@ public class CometCompiler {
     public void addExtensions(@NonNull CompilerExtension... extensions) {
         for (CompilerExtension extension : extensions) {
             if (CometCompiler.extensions.containsKey(extension.getName()))
-                ErrorHandlers.onDoubleCompilerExtensionAddition(extension.getName());
+                Warnings.onDoubleCompilerExtensionAddition(extension.getName());
 
             CometCompiler.extensions.put(extension.getName(), extension);
         }
@@ -80,7 +81,7 @@ public class CometCompiler {
                 );
 
                 if (uniform.getLocation() == -1 && !(uniform instanceof BufferUniform))
-                    ErrorHandlers.onNoSuchUniform(uniform.getName(), name);
+                    throw Exceptions.noSuchUniform(uniform.getName(), name);
 
                 uniformsByName.put(uniformEntry.getKey(), uniform);
 
@@ -98,7 +99,7 @@ public class CometCompiler {
                 }
             }
         } else {
-            ErrorHandlers.onCompileProgramError(name, GL20.glGetProgramInfoLog(programId).trim());
+            throw Exceptions.compileProgramFailed(name, GL20.glGetProgramInfoLog(programId).trim());
         }
 
         GLProgram program = new GLProgram(
@@ -137,7 +138,7 @@ public class CometCompiler {
 
         CompileStatus status = CompileStatus.fromStatusId(GL20.glGetShaderi(shaderId, GL20.GL_COMPILE_STATUS));
         if (status == CompileStatus.FAILURE)
-            ErrorHandlers.onCompileShaderError(processedShader.getName(), GL20.glGetShaderInfoLog(shaderId).trim(), source);
+            throw Exceptions.compileShaderFailed(processedShader.getName(), GL20.glGetShaderInfoLog(shaderId).trim(), source);
         else if (CometRenderer.getConfig().isLogShaderSources())
             CometRenderer.getLogger().log(String.format(
                     """

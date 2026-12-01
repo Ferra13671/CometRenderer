@@ -1,6 +1,6 @@
 package com.ferra13671.cometrenderer.utils;
 
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.utils.tag.Registry;
 import com.ferra13671.cometrenderer.utils.tag.Tag;
 import lombok.AllArgsConstructor;
@@ -25,6 +25,6 @@ public abstract class Builder<T> {
     }
 
     protected void manageIllegalArgument(String message) {
-        ErrorHandlers.onIllegalBuilderArgument(message);
+        throw Exceptions.illegalBuilderArgument(message);
     }
 }

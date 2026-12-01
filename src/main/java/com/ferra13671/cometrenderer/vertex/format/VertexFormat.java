@@ -1,7 +1,7 @@
 package com.ferra13671.cometrenderer.vertex.format;
 
 import com.ferra13671.cometrenderer.CometRenderer;
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.vertex.element.VertexElement;
 import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
 import lombok.Getter;
@@ -134,7 +134,7 @@ public class VertexFormat implements Closeable {
     public VertexElement getElement(String name) {
         VertexElement vertexElement = this.elementsForNames.get(name);
         if (vertexElement == null)
-            ErrorHandlers.onNoSuchVertexElement(name);
+            throw Exceptions.noSuchVertexElement(name);
         return vertexElement;
     }
 

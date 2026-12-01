@@ -170,7 +170,7 @@ public class CometRenderer {
     @API(status = API.Status.INTERNAL, since = "2.9")
     private GLDevice device;
     /**
-     * Логгер библиотеки. Используется {@link ErrorHandlers} и другими подсистемами
+     * Логгер библиотеки. Используется {@link Exceptions} и другими подсистемами
      * для вывода информации, предупреждений и ошибок.
      * <p>
      * По умолчанию пишет в {@link System#out} / {@link System#err}. Может быть заменён
@@ -288,7 +288,7 @@ public class CometRenderer {
         registry.setImmutable(CometTags.MESA_VERSION, Mesa3DVersion.fromString(version, vendor));
 
         if (!GLCapabilities.supportsVersion(config.getMinimumOpenGLVersion()))
-            ErrorHandlers.onUnsupportedOpenGLVersion(registry.get(CometTags.GL_VERSION).orElseThrow(), GLVersion.GL33);
+            throw Exceptions.unsupportedOpenGLVersion(registry.get(CometTags.GL_VERSION).orElseThrow(), GLVersion.GL33);
 
         registry.setImmutable(CometTags.MAX_VERTEX_ELEMENTS, GL11.glGetInteger(GL20.GL_MAX_VERTEX_ATTRIBS));
 
@@ -813,7 +813,7 @@ public class CometRenderer {
                 GpuBuffer indexBuffer = ibg.getIndexBuffer(indexCount);
 
                 if (indexBuffer.getTarget() != BufferTarget.ELEMENT_ARRAY_BUFFER)
-                    ErrorHandlers.onWrongBufferTarget(indexBuffer.getTarget().glId, BufferTarget.ELEMENT_ARRAY_BUFFER.glId);
+                    throw Exceptions.wrongBufferTarget(indexBuffer.getTarget().glId, BufferTarget.ELEMENT_ARRAY_BUFFER.glId);
                 else
                     indexBuffer.bind();
 
@@ -885,7 +885,7 @@ public class CometRenderer {
                 GpuBuffer indexBuffer = ibg.getIndexBuffer(indexCount);
 
                 if (indexBuffer.getTarget() != BufferTarget.ELEMENT_ARRAY_BUFFER)
-                    ErrorHandlers.onWrongBufferTarget(indexBuffer.getTarget().glId, BufferTarget.ELEMENT_ARRAY_BUFFER.glId);
+                    throw Exceptions.wrongBufferTarget(indexBuffer.getTarget().glId, BufferTarget.ELEMENT_ARRAY_BUFFER.glId);
                 else
                     indexBuffer.bind();
 

@@ -1,7 +1,7 @@
 package com.ferra13671.cometrenderer.device.vertexformat;
 
 import com.ferra13671.cometrenderer.CometRenderer;
-import com.ferra13671.cometrenderer.ErrorHandlers;
+import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.buffer.BufferTarget;
 import com.ferra13671.cometrenderer.buffer.GpuBuffer;
 import com.ferra13671.cometrenderer.utils.MathUtils;
@@ -19,7 +19,7 @@ public class DefaultVertexFormatManager implements VertexFormatManager {
     @Override
     public void bindFormatBuffer(GpuBuffer vertexBuffer, VertexFormat vertexFormat) {
         if (vertexBuffer.getTarget() != BufferTarget.ARRAY_BUFFER)
-            ErrorHandlers.onWrongBufferTarget(vertexBuffer.getTarget().glId, BufferTarget.ARRAY_BUFFER.glId);
+            throw Exceptions.wrongBufferTarget(vertexBuffer.getTarget().glId, BufferTarget.ARRAY_BUFFER.glId);
 
         VertexFormatBuffer vfb = vertexFormat.getOrCreateBuffer(
                 () -> new VertexFormatBuffer(CometRenderer.getDevice().createVertexArray()));
@@ -42,9 +42,9 @@ public class DefaultVertexFormatManager implements VertexFormatManager {
     @Override
     public void bindInstancedFormatBuffer(GpuBuffer vertexBuffer, GpuBuffer instanceBuffer, InstancedVertexFormat instancedVertexFormat) {
         if (vertexBuffer.getTarget() != BufferTarget.ARRAY_BUFFER)
-            ErrorHandlers.onWrongBufferTarget(vertexBuffer.getTarget().glId, BufferTarget.ARRAY_BUFFER.glId);
+            throw Exceptions.wrongBufferTarget(vertexBuffer.getTarget().glId, BufferTarget.ARRAY_BUFFER.glId);
         if (instanceBuffer.getTarget() != BufferTarget.ARRAY_BUFFER)
-            ErrorHandlers.onWrongBufferTarget(instanceBuffer.getTarget().glId, BufferTarget.ARRAY_BUFFER.glId);
+            throw Exceptions.wrongBufferTarget(instanceBuffer.getTarget().glId, BufferTarget.ARRAY_BUFFER.glId);
 
         InstancedVertexFormatBuffer buf = instancedVertexFormat.getOrCreateBuffer(
                 () -> new InstancedVertexFormatBuffer(CometRenderer.getDevice().createVertexArray()));
