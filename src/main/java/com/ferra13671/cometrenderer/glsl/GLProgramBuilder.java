@@ -16,6 +16,7 @@ import lombok.NonNull;
 import org.apiguardian.api.API;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -35,7 +36,7 @@ public class GLProgramBuilder extends Builder<GLProgram> {
         super("program");
 
         this.registry.setImmutable(CometTags.COMPILED_SHADERS, new HashMap<>());
-        this.registry.setImmutable(CometTags.UNIFORMS, new HashMap<>());
+        this.registry.setImmutable(CometTags.UNIFORMS, new LinkedHashMap<>());
 
         for (GLProgramSnippet snippet : snippets)
             snippet.applyTo(this);
