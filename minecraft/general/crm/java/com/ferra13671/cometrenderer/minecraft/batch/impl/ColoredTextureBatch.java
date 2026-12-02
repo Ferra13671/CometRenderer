@@ -2,7 +2,7 @@ package com.ferra13671.cometrenderer.minecraft.batch.impl;
 
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.minecraft.CRM;
-import com.ferra13671.cometrenderer.minecraft.CustomVertexElementTypes;
+import com.ferra13671.cometrenderer.minecraft.CustomVertexAttributeTypes;
 import com.ferra13671.cometrenderer.minecraft.CustomVertexFormats;
 import com.ferra13671.cometrenderer.minecraft.RectColors;
 import com.ferra13671.cometrenderer.minecraft.batch.AbstractPrimitiveBatch;
@@ -11,7 +11,7 @@ import com.ferra13671.cometrenderer.sampler.unit.SamplerUnitBindable;
 import com.ferra13671.cometrenderer.sampler.unit.TextureUnitBindable;
 import com.ferra13671.cometrenderer.sampler.unit.UnitBindable;
 import com.ferra13671.cometrenderer.vertex.DrawMode;
-import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import com.ferra13671.cometrenderer.vertex.mesh.Mesh;
 import com.ferra13671.cometrenderer.vertex.mesh.MeshBuilder;
 import com.ferra13671.cometrenderer.texture.GLTex;
@@ -115,17 +115,17 @@ public class ColoredTextureBatch extends AbstractPrimitiveBatch {
 
     public ColoredTextureBatch rectPositioned(float x1, float y1, float x2, float y2, RectColors rectColors, TextureBorder textureBorder, Matrix4f matrix4f) {
         vertex(x1, y1, matrix4f)
-                .element("Texture", VertexElementType.FLOAT, textureBorder.u1(), textureBorder.v1())
-                .element("Color", CustomVertexElementTypes.RENDER_COLOR, rectColors.x1y1Color());
+                .attribute("Texture", VertexAttributeType.FLOAT, textureBorder.u1(), textureBorder.v1())
+                .attribute("Color", CustomVertexAttributeTypes.RENDER_COLOR, rectColors.x1y1Color());
         vertex(x1, y2, matrix4f)
-                .element("Texture", VertexElementType.FLOAT, textureBorder.u1(), textureBorder.v2())
-                .element("Color", CustomVertexElementTypes.RENDER_COLOR, rectColors.x1y2Color());
+                .attribute("Texture", VertexAttributeType.FLOAT, textureBorder.u1(), textureBorder.v2())
+                .attribute("Color", CustomVertexAttributeTypes.RENDER_COLOR, rectColors.x1y2Color());
         vertex(x2, y2, matrix4f)
-                .element("Texture", VertexElementType.FLOAT, textureBorder.u2(), textureBorder.v2())
-                .element("Color", CustomVertexElementTypes.RENDER_COLOR, rectColors.x2y2Color());
+                .attribute("Texture", VertexAttributeType.FLOAT, textureBorder.u2(), textureBorder.v2())
+                .attribute("Color", CustomVertexAttributeTypes.RENDER_COLOR, rectColors.x2y2Color());
         vertex(x2, y1, matrix4f)
-                .element("Texture", VertexElementType.FLOAT, textureBorder.u2(), textureBorder.v1())
-                .element("Color", CustomVertexElementTypes.RENDER_COLOR, rectColors.x2y1Color());
+                .attribute("Texture", VertexAttributeType.FLOAT, textureBorder.u2(), textureBorder.v1())
+                .attribute("Color", CustomVertexAttributeTypes.RENDER_COLOR, rectColors.x2y1Color());
 
         return this;
     }

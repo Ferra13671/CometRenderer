@@ -1,6 +1,6 @@
 package com.ferra13671.cometrenderer.vertex.mesh;
 
-import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import org.apiguardian.api.API;
 import org.joml.Matrix4f;
 
@@ -51,13 +51,13 @@ public interface IMeshBuilder {
     IMeshBuilder vertex(Matrix4f matrix4f, float x, float y, float z);
 
     /**
-     * Добавляет элемент к последней созданной вершине в сборщике.
+     * Добавляет атрибут к последней созданной вершине в сборщике.
      *
-     * @param name имя элемента.
-     * @param elementType тип элемента.
-     * @param values значения элемента.
+     * @param name имя атрибута.
+     * @param attributeType тип атрибута.
+     * @param values значения атрибута.
      * @return сборщик меша.
-     * @param <S> тип значений, передаваемых в элемент.
+     * @param <S> тип значений, передаваемых в атрибут.
      */
-    <S> IMeshBuilder element(String name, VertexElementType<S> elementType, S... values);
+    <S> IMeshBuilder attribute(String name, VertexAttributeType<S> attributeType, S... values);
 }

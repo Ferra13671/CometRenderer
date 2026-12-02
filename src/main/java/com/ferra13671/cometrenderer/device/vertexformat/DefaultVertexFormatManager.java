@@ -5,7 +5,7 @@ import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.buffer.BufferTarget;
 import com.ferra13671.cometrenderer.buffer.GpuBuffer;
 import com.ferra13671.cometrenderer.utils.MathUtils;
-import com.ferra13671.cometrenderer.vertex.element.VertexElement;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttribute;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormat;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormatBuffer;
 import com.ferra13671.cometrenderer.vertex.format.instanced.InstancedVertexFormat;
@@ -84,23 +84,23 @@ public class DefaultVertexFormatManager implements VertexFormatManager {
     private int setupAttributes(int startLocation, VertexFormat format, int stride, boolean enableArrays) {
         int location = startLocation;
 
-        for (VertexElement element : format.getVertexElements()) {
-            int primitivesPerAttribute = element.getType().primitivesPerAttribute();
+        for (VertexAttribute attribute : format.getVertexAttributes()) {
+            int primitivesPerAttribute = attribute.getType().primitivesPerAttribute();
 
-            for (int i = 0; i < element.getTypeCount(); i += primitivesPerAttribute) {
-                int counts = MathUtils.clamp(element.getTypeCount() - i, 1, primitivesPerAttribute);
-                int offset = format.getElementOffset(element) + (i * element.getType().offset());
+            for (int i = 0; i < attribute.getTypeCount(); i += primitivesPerAttribute) {
+                int counts = MathUtils.clamp(attribute.getTypeCount() - i, 1, primitivesPerAttribute);
+                int offset = format.getAttributeOffset(attribute) + (i * attribute.getType().offset());
 
                 if (enableArrays)
                     GL30.glEnableVertexAttribArray(location);
 
-                if (element.getType().glId() == GL11.GL_FLOAT) {
+                if (attribute.getType().glId() == GL11.GL_FLOAT) {
                     GL30.glVertexAttribPointer(
-                            location, counts, element.getType().glId(),
+                            location, counts, attribute.getType().glId(),
                             false, stride, offset);
                 } else {
                     GL30.glVertexAttribIPointer(
-                            location, counts, element.getType().glId(),
+                            location, counts, attribute.getType().glId(),
                             stride, offset);
                 }
 

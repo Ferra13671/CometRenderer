@@ -12,7 +12,7 @@ import com.ferra13671.cometrenderer.plugins.glfw.FullScreenSwitchCombination;
 import com.ferra13671.cometrenderer.plugins.glfw.Window;
 import com.ferra13671.cometrenderer.plugins.glfw.WindowHints;
 import com.ferra13671.cometrenderer.vertex.DrawMode;
-import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormat;
 import com.ferra13671.cometrenderer.vertex.mesh.IMesh;
 import lombok.experimental.UtilityClass;
@@ -82,9 +82,9 @@ public class HelloTriangle {
 
             IMesh mesh = CometRenderer.createMesh(DrawMode.TRIANGLES, VertexFormat.POSITION_COLOR, builder ->
                     builder
-                            .vertex(-0.5f, -0.5f, 0.0f).element("Color", VertexElementType.FLOAT, 1f, 0f, 0f, 1f)
-                            .vertex(0.0f, 0.5f, 0.0f).element("Color", VertexElementType.FLOAT, 0f, 1f, 0f, 1f)
-                            .vertex(0.5f, -0.5f, 0.0f).element("Color", VertexElementType.FLOAT, 0f, 0f, 1f, 1f)
+                            .vertex(-0.5f, -0.5f, 0.0f).attribute("Color", VertexAttributeType.FLOAT, 1f, 0f, 0f, 1f)
+                            .vertex(0.0f, 0.5f, 0.0f).attribute("Color", VertexAttributeType.FLOAT, 0f, 1f, 0f, 1f)
+                            .vertex(0.5f, -0.5f, 0.0f).attribute("Color", VertexAttributeType.FLOAT, 0f, 0f, 1f, 1f)
             );
             CometRenderer.draw(mesh);
         });

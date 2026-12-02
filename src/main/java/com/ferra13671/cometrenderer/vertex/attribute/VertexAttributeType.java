@@ -1,4 +1,4 @@
-package com.ferra13671.cometrenderer.vertex.element;
+package com.ferra13671.cometrenderer.vertex.attribute;
 
 import com.ferra13671.cometrenderer.Exceptions;
 import lombok.Builder;
@@ -14,13 +14,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
- * Тип данных, передаваемых элементу.
+ * Тип данных, передаваемых атрибуту.
  * Хотя OpenGL поддерживает только примитивные типы, но при помощи данного класса можно написать свои типы данных.
  *
  * @param name имя типа данных.
- * @param offset смещение в байтах между примитивными элементами в буффере. Значение должно быть <=size и > 0, а так же size должен быть кратен offset. Позволяет определять внутри элементами несколько примитивных элементов (Например несколько float чисел в одном элементе).
- * @param primitivesCount количество примитивных элементов в типе.
- * @param primitivesPerAttribute количество примитивных элементов в одном атрибуте
+ * @param offset смещение в байтах между примитивными атрибутами в буфере. Значение должно быть <=size и > 0, а так же size должен быть кратен offset. Позволяет определять внутри атрибута несколько примитивных атрибутов (Например несколько float чисел в одном атрибуте).
+ * @param primitivesCount количество примитивных атрибутов в типе.
+ * @param primitivesPerAttribute количество примитивных атрибутов в одном атрибуте
  *                              (необходимо для разделения 3x3x3 для mat3, без данного параметра невозможно было бы определить то, как распределять примитивы между аттрибутами,
  *                               и вышло бы так, что mat3 тип разделялся на 4x4x1).
  * @param glId айди типа данных в OpenGL.
@@ -28,13 +28,13 @@ import java.util.function.Function;
  * @param uploadConsumer метод, загружающий тип данных по указанному адресу.
  * @param <T> тип данных.
  *
- * @see VertexElement
+ * @see VertexAttribute
  * @see VertexFormat
  */
 @API(status = API.Status.MAINTAINED, since = "1.4")
 @Builder
-public record VertexElementType<T>(String name, int offset, int primitivesCount, int primitivesPerAttribute, int glId, Class<T> clazz, BiConsumer<Long, T[]> uploadConsumer) {
-    public static final VertexElementType<Float> FLOAT = builder(Float.class)
+public record VertexAttributeType<T>(String name, int offset, int primitivesCount, int primitivesPerAttribute, int glId, Class<T> clazz, BiConsumer<Long, T[]> uploadConsumer) {
+    public static final VertexAttributeType<Float> FLOAT = builder(Float.class)
             .name("Float")
             .offset(4)
             .primitivesCount(1)
@@ -47,11 +47,11 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Float> FLOAT_ARRAY = FLOAT.toBuilder()
+    public static final VertexAttributeType<Float> FLOAT_ARRAY = FLOAT.toBuilder()
             .name("Float Array")
             .primitivesPerAttribute(1)
             .build();
-    public static final VertexElementType<Integer> INT = builder(Integer.class)
+    public static final VertexAttributeType<Integer> INT = builder(Integer.class)
             .name("Int")
             .offset(4)
             .primitivesCount(1)
@@ -64,11 +64,11 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Integer> INT_ARRAY = INT.toBuilder()
+    public static final VertexAttributeType<Integer> INT_ARRAY = INT.toBuilder()
             .name("Int Array")
             .primitivesPerAttribute(1)
             .build();
-    public static final VertexElementType<Short> SHORT = builder(Short.class)
+    public static final VertexAttributeType<Short> SHORT = builder(Short.class)
             .name("Short")
             .offset(2)
             .primitivesCount(1)
@@ -81,11 +81,11 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Short> SHORT_ARRAY = SHORT.toBuilder()
+    public static final VertexAttributeType<Short> SHORT_ARRAY = SHORT.toBuilder()
             .name("Short Array")
             .primitivesPerAttribute(1)
             .build();
-    public static final VertexElementType<Byte> BYTE = builder(Byte.class)
+    public static final VertexAttributeType<Byte> BYTE = builder(Byte.class)
             .name("Byte")
             .offset(1)
             .primitivesCount(1)
@@ -98,11 +98,11 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Byte> BYTE_ARRAY = BYTE.toBuilder()
+    public static final VertexAttributeType<Byte> BYTE_ARRAY = BYTE.toBuilder()
             .name("Byte Array")
             .primitivesPerAttribute(1)
             .build();
-    public static final VertexElementType<Integer> UNSIGNED_INT = builder(Integer.class)
+    public static final VertexAttributeType<Integer> UNSIGNED_INT = builder(Integer.class)
             .name("Unsigned Int")
             .offset(4)
             .primitivesCount(1)
@@ -115,11 +115,11 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Integer> UNSIGNED_INT_ARRAY = UNSIGNED_INT.toBuilder()
+    public static final VertexAttributeType<Integer> UNSIGNED_INT_ARRAY = UNSIGNED_INT.toBuilder()
             .name("Unsigned Int Array")
             .primitivesPerAttribute(1)
             .build();
-    public static final VertexElementType<Short> UNSIGNED_SHORT = builder(Short.class)
+    public static final VertexAttributeType<Short> UNSIGNED_SHORT = builder(Short.class)
             .name("Unsigned Short")
             .offset(2)
             .primitivesCount(1)
@@ -132,11 +132,11 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Short> UNSIGNED_SHORT_ARRAY = UNSIGNED_SHORT.toBuilder()
+    public static final VertexAttributeType<Short> UNSIGNED_SHORT_ARRAY = UNSIGNED_SHORT.toBuilder()
             .name("Unsigned Short Array")
             .primitivesPerAttribute(1)
             .build();
-    public static final VertexElementType<Byte> UNSIGNED_BYTE = builder(Byte.class)
+    public static final VertexAttributeType<Byte> UNSIGNED_BYTE = builder(Byte.class)
             .name("Unsigned Byte")
             .offset(1)
             .primitivesCount(1)
@@ -149,11 +149,11 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Byte> UNSIGNED_BYTE_ARRAY = UNSIGNED_BYTE.toBuilder()
+    public static final VertexAttributeType<Byte> UNSIGNED_BYTE_ARRAY = UNSIGNED_BYTE.toBuilder()
             .name("Unsigned Byte Array")
             .primitivesPerAttribute(1)
             .build();
-    public static final VertexElementType<Vector2ic> VECTOR_2_INT = builder(Vector2ic.class)
+    public static final VertexAttributeType<Vector2ic> VECTOR_2_INT = builder(Vector2ic.class)
             .name("Vector2i")
             .offset(4)
             .primitivesCount(2)
@@ -170,7 +170,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Vector2ic> UNSIGNED_VECTOR_2_INT = builder(Vector2ic.class)
+    public static final VertexAttributeType<Vector2ic> UNSIGNED_VECTOR_2_INT = builder(Vector2ic.class)
             .name("Unsigned Vector2i")
             .offset(4)
             .primitivesCount(2)
@@ -187,7 +187,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Vector2fc> VECTOR_2_FLOAT = builder(Vector2fc.class)
+    public static final VertexAttributeType<Vector2fc> VECTOR_2_FLOAT = builder(Vector2fc.class)
             .name("Vector2f")
             .offset(4)
             .primitivesCount(2)
@@ -204,7 +204,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Vector3ic> VECTOR_3_INT = builder(Vector3ic.class)
+    public static final VertexAttributeType<Vector3ic> VECTOR_3_INT = builder(Vector3ic.class)
             .name("Vector3i")
             .offset(4)
             .primitivesCount(3)
@@ -222,7 +222,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Vector3ic> UNSIGNED_VECTOR_3_INT = builder(Vector3ic.class)
+    public static final VertexAttributeType<Vector3ic> UNSIGNED_VECTOR_3_INT = builder(Vector3ic.class)
             .name("Unsigned Vector3i")
             .offset(4)
             .primitivesCount(3)
@@ -240,7 +240,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Vector3fc> VECTOR_3_FLOAT = builder(Vector3fc.class)
+    public static final VertexAttributeType<Vector3fc> VECTOR_3_FLOAT = builder(Vector3fc.class)
             .name("Vector3f")
             .offset(4)
             .primitivesCount(3)
@@ -258,7 +258,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Vector4ic> VECTOR_4_INT = builder(Vector4ic.class)
+    public static final VertexAttributeType<Vector4ic> VECTOR_4_INT = builder(Vector4ic.class)
             .name("Vector4i")
             .offset(4)
             .primitivesCount(4)
@@ -277,7 +277,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Vector4ic> UNSIGNED_VECTOR_4_INT = builder(Vector4ic.class)
+    public static final VertexAttributeType<Vector4ic> UNSIGNED_VECTOR_4_INT = builder(Vector4ic.class)
             .name("Unsigned Vector4i")
             .offset(4)
             .primitivesCount(4)
@@ -296,7 +296,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Vector4fc> VECTOR_4_FLOAT = builder(Vector4fc.class)
+    public static final VertexAttributeType<Vector4fc> VECTOR_4_FLOAT = builder(Vector4fc.class)
             .name("Vector4f")
             .offset(4)
             .primitivesCount(4)
@@ -316,7 +316,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
             )
             .build();
     @API(status = API.Status.MAINTAINED, since = "3.1")
-    public static final VertexElementType<Matrix3fc> MATRIX_3_FLOAT = builder(Matrix3fc.class)
+    public static final VertexAttributeType<Matrix3fc> MATRIX_3_FLOAT = builder(Matrix3fc.class)
             .name("Matrix3f")
             .offset(4)
             .primitivesCount(9)
@@ -341,7 +341,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
             )
             .build();
     @API(status = API.Status.MAINTAINED, since = "3.1")
-    public static final VertexElementType<Matrix4fc> MATRIX_4_FLOAT = builder(Matrix4fc.class)
+    public static final VertexAttributeType<Matrix4fc> MATRIX_4_FLOAT = builder(Matrix4fc.class)
             .name("Matrix4f")
             .offset(4)
             .primitivesCount(16)
@@ -372,7 +372,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Color> COLOR_FLOAT = builder(Color.class)
+    public static final VertexAttributeType<Color> COLOR_FLOAT = builder(Color.class)
             .name("Color float")
             .offset(4)
             .primitivesCount(4)
@@ -391,7 +391,7 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                     }
             )
             .build();
-    public static final VertexElementType<Color> COLOR_INT = builder(Color.class)
+    public static final VertexAttributeType<Color> COLOR_INT = builder(Color.class)
             .name("Color int")
             .offset(4)
             .primitivesCount(4)
@@ -412,22 +412,22 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
             .build();
 
     /**
-     * Возвращает размер элемента в байтах.
+     * Возвращает размер атрибута в байтах.
      *
-     * @return размер элемента в байтах.
+     * @return размер атрибута в байтах.
      */
     public int size() {
         return this.offset * this.primitivesCount;
     }
 
     public void verify() {
-        for (ElementTypeVerifier verifier : ElementTypeVerifier.verifiers)
+        for (AttributeTypeVerifier verifier : AttributeTypeVerifier.verifiers)
             if (!verifier.verifyFunction.apply(this))
-                throw Exceptions.illegalVertexElementStructure(this, verifier.messageFunction.apply(this));
+                throw Exceptions.illegalVertexAttributeStructure(this, verifier.messageFunction.apply(this));
     }
 
     @API(status = API.Status.EXPERIMENTAL, since = "3.1")
-    public VertexElementTypeBuilder<T> toBuilder() {
+    public VertexAttributeTypeBuilder<T> toBuilder() {
         return builder(this.clazz)
                 .name(this.name)
                 .offset(this.offset)
@@ -437,25 +437,25 @@ public record VertexElementType<T>(String name, int offset, int primitivesCount,
                 .uploadConsumer(this.uploadConsumer);
     }
 
-    public static <T> VertexElementTypeBuilder<T> builder(Class<T> clazz) {
-        return new VertexElementTypeBuilder<T>().clazz(clazz);
+    public static <T> VertexAttributeTypeBuilder<T> builder(Class<T> clazz) {
+        return new VertexAttributeTypeBuilder<T>().clazz(clazz);
     }
 
-    private record ElementTypeVerifier(Function<VertexElementType<?>, Boolean> verifyFunction, Function<VertexElementType<?>, String> messageFunction) {
-        static final List<ElementTypeVerifier> verifiers = List.of(
-                new ElementTypeVerifier(
+    private record AttributeTypeVerifier(Function<VertexAttributeType<?>, Boolean> verifyFunction, Function<VertexAttributeType<?>, String> messageFunction) {
+        static final List<AttributeTypeVerifier> verifiers = List.of(
+                new AttributeTypeVerifier(
                         type -> type.offset > 0,
                         type -> String.format("offset(%s) must be > 0", type.offset)
                 ),
-                new ElementTypeVerifier(
+                new AttributeTypeVerifier(
                         type -> type.primitivesCount > 0,
                         type -> String.format("primitivesCount(%s) must be > 0", type.primitivesCount)
                 ),
-                new ElementTypeVerifier(
+                new AttributeTypeVerifier(
                         type -> type.primitivesPerAttribute > 0,
                         type -> String.format("primitivesPerAttribute(%s) must be > 0", type.primitivesPerAttribute)
                 ),
-                new ElementTypeVerifier(
+                new AttributeTypeVerifier(
                         type -> type.primitivesPerAttribute <= 4,
                         type -> String.format("primitivesPerAttribute(%s) must be <= 4", type.primitivesPerAttribute)
                 )

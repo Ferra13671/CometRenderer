@@ -9,7 +9,7 @@ import com.ferra13671.cometrenderer.utils.GLCapabilities;
 import com.ferra13671.cometrenderer.utils.MathUtils;
 import com.ferra13671.cometrenderer.utils.Mesa3DVersion;
 import com.ferra13671.cometrenderer.buffer.GpuBuffer;
-import com.ferra13671.cometrenderer.vertex.element.VertexElement;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttribute;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormat;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormatBuffer;
 import com.ferra13671.cometrenderer.vertex.format.instanced.InstancedVertexFormat;
@@ -96,25 +96,25 @@ public class ARBVertexFormatManager implements VertexFormatManager {
     }
 
     private int setupAttributes(int vaoId, int binding, VertexFormat format, int startAttribute) {
-        VertexElement[] elements = format.getVertexElements();
+        VertexAttribute[] attributes = format.getVertexAttributes();
 
         int attributeLocation = startAttribute;
-        for (VertexElement element : elements) {
-            int primitivesPerAttribute = element.getType().primitivesPerAttribute();
+        for (VertexAttribute attribute : attributes) {
+            int primitivesPerAttribute = attribute.getType().primitivesPerAttribute();
 
-            for (int i = 0; i < element.getTypeCount(); i += primitivesPerAttribute) {
-                int counts = MathUtils.clamp(element.getTypeCount() - i, 1, primitivesPerAttribute);
-                int offset = format.getElementOffset(element) + (i * element.getType().offset());
+            for (int i = 0; i < attribute.getTypeCount(); i += primitivesPerAttribute) {
+                int counts = MathUtils.clamp(attribute.getTypeCount() - i, 1, primitivesPerAttribute);
+                int offset = format.getAttributeOffset(attribute) + (i * attribute.getType().offset());
 
                 CometRenderer.getDevice().getDirectStateManager().enableVertexAttributeArray(vaoId, attributeLocation);
 
-                if (element.getType().glId() == GL11.GL_FLOAT) {
+                if (attribute.getType().glId() == GL11.GL_FLOAT) {
                     CometRenderer.getDevice().getDirectStateManager().vertexAttributeFormat(
-                            vaoId, attributeLocation, counts, element.getType().glId(), false, offset
+                            vaoId, attributeLocation, counts, attribute.getType().glId(), false, offset
                     );
                 } else {
                     CometRenderer.getDevice().getDirectStateManager().vertexAttributeIntFormat(
-                            vaoId, attributeLocation, counts, element.getType().glId(), offset
+                            vaoId, attributeLocation, counts, attribute.getType().glId(), offset
                     );
                 }
 

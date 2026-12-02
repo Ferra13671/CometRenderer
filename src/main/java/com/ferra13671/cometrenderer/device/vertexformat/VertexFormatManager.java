@@ -21,11 +21,11 @@ public interface VertexFormatManager {
      * Настраивает VAO для instanced rendering: вершинные атрибуты (divisor=0)
      * из {@code vertexBuffer}, инстансные (divisor=1) из {@code instanceBuffer}.
      * <p>
-     * Instance-атрибуты должны начинаться с location {@code vertexFormat.getVertexElements().length}.
+     * Instance-атрибуты должны начинаться с location {@code vertexFormat.getVertexAttributes().length}.
      * Матрицы (Matrix3fc/Matrix4fc) автоматически разбиваются на 3/4 consecutive vec-locations.
      *
      * @param vertexBuffer  буфер вершин (binding 0).
-     * @param instancedVertexFormat  формат вершин с per-instance элементами.
+     * @param instancedVertexFormat  формат вершин с per-instance атрибутами.
      * @param instanceBuffer буфер per-instance данных (binding 1).
      */
     void bindInstancedFormatBuffer(GpuBuffer vertexBuffer, GpuBuffer instanceBuffer, InstancedVertexFormat instancedVertexFormat);

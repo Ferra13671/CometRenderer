@@ -1,6 +1,6 @@
 package com.ferra13671.cometrenderer.minecraft;
 
-import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import lombok.experimental.UtilityClass;
 import org.apiguardian.api.API;
 import org.lwjgl.opengl.GL11;
@@ -8,9 +8,9 @@ import org.lwjgl.system.MemoryUtil;
 
 @API(status = API.Status.MAINTAINED, since = "2.2")
 @UtilityClass
-public class CustomVertexElementTypes {
+public class CustomVertexAttributeTypes {
 
-    public VertexElementType<RenderColor> RENDER_COLOR = VertexElementType.builder(RenderColor.class)
+    public VertexAttributeType<RenderColor> RENDER_COLOR = VertexAttributeType.builder(RenderColor.class)
             .name("RenderColor")
             .offset(4)
             .primitivesCount(4)

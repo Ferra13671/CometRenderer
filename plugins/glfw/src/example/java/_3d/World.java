@@ -9,7 +9,7 @@ import com.ferra13671.cometrenderer.plugins.glfw.CometGLFW;
 import com.ferra13671.cometrenderer.texture.GLTexture;
 import com.ferra13671.cometrenderer.texture.TextureFiltering;
 import com.ferra13671.cometrenderer.vertex.DrawMode;
-import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormat;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormatType;
 import com.ferra13671.cometrenderer.vertex.format.instanced.InstancedVertexFormat;
@@ -24,7 +24,7 @@ import org.lwjgl.opengl.GL40;
 public class World {
 
     private final VertexFormat POSITION_COLOR_TEXTURE_NORMAL = VertexFormat.POSITION_COLOR_TEXTURE.toBuilder()
-            .element("Normal", VertexElementType.VECTOR_3_FLOAT, 1)
+            .attribute("Normal", VertexAttributeType.VECTOR_3_FLOAT, 1)
             .build();
 
     public FramebufferImpl shadowFramebuffer = new FramebufferImpl(FramebufferInfo.builder()
@@ -105,7 +105,7 @@ public class World {
             new Vector2f(1, 1)
     };
     private final VertexFormat perInstanceFormat = VertexFormat.builder(VertexFormatType.PerInstance)
-            .element("Model Transform", VertexElementType.MATRIX_4_FLOAT, 1)
+            .attribute("Model Transform", VertexAttributeType.MATRIX_4_FLOAT, 1)
             .build();
     private final InstancedVertexFormat instancedFormat = new InstancedVertexFormat(
             POSITION_COLOR_TEXTURE_NORMAL,
@@ -178,21 +178,21 @@ public class World {
         CometRenderer.draw(CometRenderer.createMesh(DrawMode.QUADS, POSITION_COLOR_TEXTURE_NORMAL, builder ->
                 builder
                         .vertex(100, 0, -100)
-                        .element("Color", VertexElementType.FLOAT, 1f, 1f, 1f, 1f)
-                        .element("Texture", VertexElementType.FLOAT, 100f, 0f)
-                        .element("Normal", VertexElementType.FLOAT, 0f, 1f, 0f)
+                        .attribute("Color", VertexAttributeType.FLOAT, 1f, 1f, 1f, 1f)
+                        .attribute("Texture", VertexAttributeType.FLOAT, 100f, 0f)
+                        .attribute("Normal", VertexAttributeType.FLOAT, 0f, 1f, 0f)
                         .vertex(-100, 0, -100)
-                        .element("Color", VertexElementType.FLOAT, 1f, 1f, 1f, 1f)
-                        .element("Texture", VertexElementType.FLOAT, 0f, 0f)
-                        .element("Normal", VertexElementType.FLOAT, 0f, 1f, 0f)
+                        .attribute("Color", VertexAttributeType.FLOAT, 1f, 1f, 1f, 1f)
+                        .attribute("Texture", VertexAttributeType.FLOAT, 0f, 0f)
+                        .attribute("Normal", VertexAttributeType.FLOAT, 0f, 1f, 0f)
                         .vertex(-100, 0, 100)
-                        .element("Color", VertexElementType.FLOAT, 1f, 1f, 1f, 1f)
-                        .element("Texture", VertexElementType.FLOAT, 0f, 100f)
-                        .element("Normal", VertexElementType.FLOAT, 0f, 1f, 0f)
+                        .attribute("Color", VertexAttributeType.FLOAT, 1f, 1f, 1f, 1f)
+                        .attribute("Texture", VertexAttributeType.FLOAT, 0f, 100f)
+                        .attribute("Normal", VertexAttributeType.FLOAT, 0f, 1f, 0f)
                         .vertex(100, 0, 100)
-                        .element("Color", VertexElementType.FLOAT, 1f, 1f, 1f, 1f)
-                        .element("Texture", VertexElementType.FLOAT, 100f, 100f)
-                        .element("Normal", VertexElementType.FLOAT, 0f, 1f, 0f)
+                        .attribute("Color", VertexAttributeType.FLOAT, 1f, 1f, 1f, 1f)
+                        .attribute("Texture", VertexAttributeType.FLOAT, 100f, 100f)
+                        .attribute("Normal", VertexAttributeType.FLOAT, 0f, 1f, 0f)
         ));
     }
 
@@ -215,9 +215,9 @@ public class World {
 
                         builder
                                 .vertex(pos.x(), pos.y(), pos.z())
-                                .element("Color", VertexElementType.FLOAT, 1f, 1f, 1f, 1f)
-                                .element("Texture", VertexElementType.VECTOR_2_FLOAT, quadUV[i % 4])
-                                .element("Normal", VertexElementType.VECTOR_3_FLOAT, cubeNormals[i]);
+                                .attribute("Color", VertexAttributeType.FLOAT, 1f, 1f, 1f, 1f)
+                                .attribute("Texture", VertexAttributeType.VECTOR_2_FLOAT, quadUV[i % 4])
+                                .attribute("Normal", VertexAttributeType.VECTOR_3_FLOAT, cubeNormals[i]);
                     }
                 }),
                 CometRenderer.createMesh(DrawMode.QUADS, perInstanceFormat, builder -> {
@@ -225,7 +225,7 @@ public class World {
                         for (int z = -50; z < 50; z += 10) {
                             builder
                                     .beginInstance()
-                                    .element("Model Transform", VertexElementType.MATRIX_4_FLOAT, new Matrix4f().translate(x, 0.3f, z));
+                                    .attribute("Model Transform", VertexAttributeType.MATRIX_4_FLOAT, new Matrix4f().translate(x, 0.3f, z));
                         }
                     }
                 }),

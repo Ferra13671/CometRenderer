@@ -6,7 +6,7 @@ import com.ferra13671.cometrenderer.minecraft.CustomVertexFormats;
 import com.ferra13671.cometrenderer.minecraft.batch.AbstractPrimitiveBatch;
 import com.ferra13671.cometrenderer.minecraft.blur.BlurProvider;
 import com.ferra13671.cometrenderer.vertex.DrawMode;
-import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import com.ferra13671.cometrenderer.vertex.mesh.Mesh;
 import org.apiguardian.api.API;
 
@@ -48,21 +48,21 @@ public class RoundedBlurBatch extends AbstractPrimitiveBatch {
         y2 += 2;
 
         this.meshBuilder.vertex(x1, y1, 0)
-                .element("Rect Position", VertexElementType.FLOAT, pos[0], pos[1])
-                .element("Half Size", VertexElementType.FLOAT, halfSize[0], halfSize[1])
-                .element("Radius", VertexElementType.FLOAT, radius);
+                .attribute("Rect Position", VertexAttributeType.FLOAT, pos[0], pos[1])
+                .attribute("Half Size", VertexAttributeType.FLOAT, halfSize[0], halfSize[1])
+                .attribute("Radius", VertexAttributeType.FLOAT, radius);
         this.meshBuilder.vertex(x1, y2, 0)
-                .element("Rect Position", VertexElementType.FLOAT, pos[0], pos[1])
-                .element("Half Size", VertexElementType.FLOAT, halfSize[0], halfSize[1])
-                .element("Radius", VertexElementType.FLOAT, radius);
+                .attribute("Rect Position", VertexAttributeType.FLOAT, pos[0], pos[1])
+                .attribute("Half Size", VertexAttributeType.FLOAT, halfSize[0], halfSize[1])
+                .attribute("Radius", VertexAttributeType.FLOAT, radius);
         this.meshBuilder.vertex(x2, y2, 0)
-                .element("Rect Position", VertexElementType.FLOAT, pos[0], pos[1])
-                .element("Half Size", VertexElementType.FLOAT, halfSize[0], halfSize[1])
-                .element("Radius", VertexElementType.FLOAT, radius);
+                .attribute("Rect Position", VertexAttributeType.FLOAT, pos[0], pos[1])
+                .attribute("Half Size", VertexAttributeType.FLOAT, halfSize[0], halfSize[1])
+                .attribute("Radius", VertexAttributeType.FLOAT, radius);
         this.meshBuilder.vertex(x2, y1, 0)
-                .element("Rect Position", VertexElementType.FLOAT, pos[0], pos[1])
-                .element("Half Size", VertexElementType.FLOAT, halfSize[0], halfSize[1])
-                .element("Radius", VertexElementType.FLOAT, radius);
+                .attribute("Rect Position", VertexAttributeType.FLOAT, pos[0], pos[1])
+                .attribute("Half Size", VertexAttributeType.FLOAT, halfSize[0], halfSize[1])
+                .attribute("Radius", VertexAttributeType.FLOAT, radius);
 
         return this;
     }

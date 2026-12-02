@@ -4,8 +4,8 @@ import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.CometTags;
 import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.utils.Builder;
-import com.ferra13671.cometrenderer.vertex.element.VertexElement;
-import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttribute;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import com.ferra13671.cometrenderer.utils.Pair;
 import org.apiguardian.api.API;
 
@@ -20,10 +20,10 @@ import java.util.List;
 @API(status = API.Status.MAINTAINED, since = "1.4")
 public final class VertexFormatBuilder extends Builder<VertexFormat> {
     private final VertexFormatType type;
-    /** Список элементов вершин. **/
-    private final List<Pair<VertexElementType<?>, Integer>> elementsInfo = new ArrayList<>();
-    /** Список имен элементов вершин. **/
-    private final List<String> elementNames = new ArrayList<>();
+    /** Список атрибутов вершин. **/
+    private final List<Pair<VertexAttributeType<?>, Integer>> attributesInfo = new ArrayList<>();
+    /** Список имен атрибутов вершин. **/
+    private final List<String> attributeNames = new ArrayList<>();
 
     @API(status = API.Status.INTERNAL)
     VertexFormatBuilder(VertexFormatType type) {
@@ -32,26 +32,26 @@ public final class VertexFormatBuilder extends Builder<VertexFormat> {
         this.type = type;
     }
 
-    public VertexFormatBuilder element(String name, VertexElementType<?> type, int count) {
-        return element(this.elementsInfo.size(), name, type, count);
+    public VertexFormatBuilder attribute(String name, VertexAttributeType<?> type, int count) {
+        return attribute(this.attributesInfo.size(), name, type, count);
     }
 
-    public VertexFormatBuilder element(int position, String name, VertexElementType<?> type, int count) {
-        this.elementNames.add(position, name);
-        this.elementsInfo.add(position, new Pair<>(type, count));
+    public VertexFormatBuilder attribute(int position, String name, VertexAttributeType<?> type, int count) {
+        this.attributeNames.add(position, name);
+        this.attributesInfo.add(position, new Pair<>(type, count));
 
-        int maxElements = CometRenderer.getRegistry().get(CometTags.MAX_VERTEX_ELEMENTS).orElseThrow();
-        if (this.elementsInfo.size() > maxElements)
-            throw Exceptions.vertexFormatOverflow(maxElements);
+        int maxAttributes = CometRenderer.getRegistry().get(CometTags.MAX_VERTEX_ATTRIBUTES).orElseThrow();
+        if (this.attributesInfo.size() > maxAttributes)
+            throw Exceptions.vertexFormatOverflow(maxAttributes);
 
         return this;
     }
 
-    public VertexFormatBuilder removeElement(String name) {
-        for (int i = 0; i < this.elementNames.size(); i++) {
-            if (this.elementNames.get(i).equals(name)) {
-                this.elementNames.remove(i);
-                this.elementsInfo.remove(i);
+    public VertexFormatBuilder removeAttribute(String name) {
+        for (int i = 0; i < this.attributeNames.size(); i++) {
+            if (this.attributeNames.get(i).equals(name)) {
+                this.attributeNames.remove(i);
+                this.attributesInfo.remove(i);
 
                 i--;
             }
@@ -62,13 +62,13 @@ public final class VertexFormatBuilder extends Builder<VertexFormat> {
 
     @Override
     public VertexFormat build() {
-        List<VertexElement> elements = new ArrayList<>();
-        for (int i = 0; i < this.elementNames.size(); i++) {
-            Pair<VertexElementType<?>, Integer> info = this.elementsInfo.get(i);
+        List<VertexAttribute> attributes = new ArrayList<>();
+        for (int i = 0; i < this.attributeNames.size(); i++) {
+            Pair<VertexAttributeType<?>, Integer> info = this.attributesInfo.get(i);
 
-            elements.add(new VertexElement(i, info.right(), info.left()));
+            attributes.add(new VertexAttribute(i, info.right(), info.left()));
         }
 
-        return new VertexFormat(this.type, elements, this.elementNames);
+        return new VertexFormat(this.type, attributes, this.attributeNames);
     }
 }

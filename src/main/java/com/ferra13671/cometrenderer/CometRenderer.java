@@ -290,7 +290,7 @@ public class CometRenderer {
         if (!GLCapabilities.supportsVersion(config.getMinimumOpenGLVersion()))
             throw Exceptions.unsupportedOpenGLVersion(registry.get(CometTags.GL_VERSION).orElseThrow(), GLVersion.GL33);
 
-        registry.setImmutable(CometTags.MAX_VERTEX_ELEMENTS, GL11.glGetInteger(GL20.GL_MAX_VERTEX_ATTRIBS));
+        registry.setImmutable(CometTags.MAX_VERTEX_ATTRIBUTES, GL11.glGetInteger(GL20.GL_MAX_VERTEX_ATTRIBS));
 
         int numExtensions = GL11.glGetInteger(GL30.GL_NUM_EXTENSIONS);
         String[] extensions = new String[numExtensions];
@@ -745,7 +745,7 @@ public class CometRenderer {
      * Метод создаёт сборщик, передаёт его в {@code buildConsumer}, и собирает меш.
      * Если вы не передали ни одной вершины в билдер — вернётся {@code null}.
      * <p>
-     * Порядок элементов должны соответствовать {@link VertexFormat}.
+     * Порядок атрибутов должны соответствовать {@link VertexFormat}.
      *
      * @param drawMode тип отрисовки вершин.
      * @param vertexFormat формат вершины.

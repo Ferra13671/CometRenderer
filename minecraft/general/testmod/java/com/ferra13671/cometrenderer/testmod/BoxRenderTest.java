@@ -9,7 +9,6 @@ import com.ferra13671.cometrenderer.minecraft.RenderColor;
 import com.ferra13671.cometrenderer.minecraft.CRM;
 import com.ferra13671.cometrenderer.minecraft.CustomVertexFormats;
 import com.ferra13671.cometrenderer.minecraft.CustomDrawMode;
-import com.ferra13671.cometrenderer.minecraft.CustomVertexElementTypes;
 
 public class BoxRenderTest {
     private static final Matrix4f rotateMatrix = new Matrix4f();
@@ -54,14 +53,14 @@ public class BoxRenderTest {
             positions[i] = new Vector3f(position).add(rotateMatrix.transformPosition(positions[i]));
         }
 
-        meshBuilder.vertex(positions[0].x, positions[0].y, positions[0].z).element("Color", CustomVertexElementTypes.RENDER_COLOR, color);
-        meshBuilder.vertex(positions[1].x, positions[1].y, positions[1].z).element("Color", CustomVertexElementTypes.RENDER_COLOR, color);
-        meshBuilder.vertex(positions[2].x, positions[2].y, positions[2].z).element("Color", CustomVertexElementTypes.RENDER_COLOR, color);
-        meshBuilder.vertex(positions[3].x, positions[3].y, positions[3].z).element("Color", CustomVertexElementTypes.RENDER_COLOR, color);
+        meshBuilder.vertex(positions[0].x, positions[0].y, positions[0].z).attribute("Color", com.ferra13671.cometrenderer.minecraft.CustomVertexAttributeTypes.RENDER_COLOR, color);
+        meshBuilder.vertex(positions[1].x, positions[1].y, positions[1].z).attribute("Color", com.ferra13671.cometrenderer.minecraft.CustomVertexAttributeTypes.RENDER_COLOR, color);
+        meshBuilder.vertex(positions[2].x, positions[2].y, positions[2].z).attribute("Color", com.ferra13671.cometrenderer.minecraft.CustomVertexAttributeTypes.RENDER_COLOR, color);
+        meshBuilder.vertex(positions[3].x, positions[3].y, positions[3].z).attribute("Color", com.ferra13671.cometrenderer.minecraft.CustomVertexAttributeTypes.RENDER_COLOR, color);
 
-        meshBuilder.vertex(positions[4].x, positions[4].y, positions[4].z).element("Color", CustomVertexElementTypes.RENDER_COLOR, color);
-        meshBuilder.vertex(positions[5].x, positions[5].y, positions[5].z).element("Color", CustomVertexElementTypes.RENDER_COLOR, color);
-        meshBuilder.vertex(positions[6].x, positions[6].y, positions[6].z).element("Color", CustomVertexElementTypes.RENDER_COLOR, color);
-        meshBuilder.vertex(positions[7].x, positions[7].y, positions[7].z).element("Color", CustomVertexElementTypes.RENDER_COLOR, color);
+        meshBuilder.vertex(positions[4].x, positions[4].y, positions[4].z).attribute("Color", com.ferra13671.cometrenderer.minecraft.CustomVertexAttributeTypes.RENDER_COLOR, color);
+        meshBuilder.vertex(positions[5].x, positions[5].y, positions[5].z).attribute("Color", com.ferra13671.cometrenderer.minecraft.CustomVertexAttributeTypes.RENDER_COLOR, color);
+        meshBuilder.vertex(positions[6].x, positions[6].y, positions[6].z).attribute("Color", com.ferra13671.cometrenderer.minecraft.CustomVertexAttributeTypes.RENDER_COLOR, color);
+        meshBuilder.vertex(positions[7].x, positions[7].y, positions[7].z).attribute("Color", com.ferra13671.cometrenderer.minecraft.CustomVertexAttributeTypes.RENDER_COLOR, color);
     }
 }

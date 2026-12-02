@@ -4,8 +4,8 @@ import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.buffer.allocator.IAllocator;
 import com.ferra13671.cometrenderer.utils.Builder;
 import com.ferra13671.cometrenderer.vertex.DrawMode;
-import com.ferra13671.cometrenderer.vertex.element.VertexElement;
-import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttribute;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormat;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormatType;
 import org.joml.Matrix4f;
@@ -29,8 +29,8 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
     private final VertexFormat vertexFormat;
     /** Размер вершины. **/
     private final int vertexSize;
-    /** Массив отступов для элементов вершин. **/
-    private final int[] elementOffsets;
+    /** Массив отступов для атрибутов вершин. **/
+    private final int[] attributeOffsets;
     /** Маска полноценной вершины. **/
     private final int requiredMask;
     /** Закрывать аллокатор после сборки меша или нет. **/
@@ -56,8 +56,8 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
         this.drawMode = drawMode;
         this.vertexFormat = vertexFormat;
         this.vertexSize = vertexFormat.getVertexSize();
-        this.elementOffsets = vertexFormat.getElementOffsets();
-        this.requiredMask = vertexFormat.getType() == VertexFormatType.PerVertex ? vertexFormat.getElementsMask() & ~1 : vertexFormat.getElementsMask();
+        this.attributeOffsets = vertexFormat.getAttributeOffsets();
+        this.requiredMask = vertexFormat.getType() == VertexFormatType.PerVertex ? vertexFormat.getAttributesMask() & ~1 : vertexFormat.getAttributesMask();
         this.closeAllocatorAfterBuild = closeAllocatorAfterBuild;
     }
 
@@ -95,7 +95,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
     }
 
     /**
-     * Собирает вершины и их элементы в цельный меш.
+     * Собирает вершины и их атрибуты в цельный меш.
      *
      * @return цельный меш.
      */
@@ -136,20 +136,20 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
 
     private void assertVertexStructure() {
         if (this.vertexCount != 0 && this.currentMask != 0) {
-            String missingElements = this.vertexFormat.getElementsFromMask(this.currentMask).map(this.vertexFormat::getElementName).collect(Collectors.joining(", "));
-            throw Exceptions.badVertexStructure(missingElements);
+            String missingAttributes = this.vertexFormat.getAttributesFromMask(this.currentMask).map(this.vertexFormat::getAttributeName).collect(Collectors.joining(", "));
+            throw Exceptions.badVertexStructure(missingAttributes);
         }
     }
 
     /**
-     * Начинает сборку элемента вершины.
+     * Начинает сборку атрибута вершины.
      *
-     * @param element элемент вершины.
-     * @return адрес элемента.
+     * @param attribute атрибут вершины.
+     * @return адрес атрибута.
      */
-    private long beginElement(VertexElement element) {
+    private long beginAttribute(VertexAttribute attribute) {
         int i = this.currentMask;
-        int j = i & ~element.getMask();
+        int j = i & ~attribute.getMask();
 
         if (j == i) {
             return -1L;
@@ -160,7 +160,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
             if (l == -1L) {
                 throw new IllegalStateException("Not currently building vertex.");
             } else {
-                return l + this.elementOffsets[element.getId()];
+                return l + this.attributeOffsets[attribute.getId()];
             }
         }
     }
@@ -180,7 +180,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
         if (this.vertexFormat.getType() != VertexFormatType.PerVertex)
             throw Exceptions.badMeshStructure("vertex(x, y, z) supports only for per-vertex meshes");
 
-        long l = beginVertex() + this.elementOffsets[0];
+        long l = beginVertex() + this.attributeOffsets[0];
 
         MemoryUtil.memPutFloat(l, x);
         MemoryUtil.memPutFloat(l + 4L, y);
@@ -200,10 +200,10 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
 
     @Override
     @SafeVarargs
-    public final <T> MeshBuilder element(String name, VertexElementType<T> elementType, T... values) {
-        long pointer = beginElement(this.vertexFormat.getElement(name));
+    public final <T> MeshBuilder attribute(String name, VertexAttributeType<T> attributeType, T... values) {
+        long pointer = beginAttribute(this.vertexFormat.getAttribute(name));
         if (pointer != -1L)
-            elementType.uploadConsumer().accept(pointer, values);
+            attributeType.uploadConsumer().accept(pointer, values);
 
         return this;
     }

@@ -2,12 +2,12 @@ package com.ferra13671.cometrenderer.minecraft.batch.impl;
 
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.minecraft.CRM;
-import com.ferra13671.cometrenderer.minecraft.CustomVertexElementTypes;
+import com.ferra13671.cometrenderer.minecraft.CustomVertexAttributeTypes;
 import com.ferra13671.cometrenderer.minecraft.CustomVertexFormats;
 import com.ferra13671.cometrenderer.minecraft.RectColors;
 import com.ferra13671.cometrenderer.minecraft.batch.AbstractPrimitiveBatch;
 import com.ferra13671.cometrenderer.vertex.DrawMode;
-import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import com.ferra13671.cometrenderer.vertex.mesh.Mesh;
 import com.ferra13671.cometrenderer.vertex.mesh.MeshBuilder;
 import org.apiguardian.api.API;
@@ -60,25 +60,25 @@ public class RoundedRectBatch extends AbstractPrimitiveBatch {
         y2 += 2;
 
         vertex(x1, y1, matrix4f)
-                .element("Color", CustomVertexElementTypes.RENDER_COLOR, rectColors.x1y1Color())
-                .element("Rect Position", VertexElementType.FLOAT, pos[0], pos[1])
-                .element("Half Size", VertexElementType.FLOAT, halfSize[0], halfSize[1])
-                .element("Radius", VertexElementType.FLOAT, radius);
+                .attribute("Color", CustomVertexAttributeTypes.RENDER_COLOR, rectColors.x1y1Color())
+                .attribute("Rect Position", VertexAttributeType.FLOAT, pos[0], pos[1])
+                .attribute("Half Size", VertexAttributeType.FLOAT, halfSize[0], halfSize[1])
+                .attribute("Radius", VertexAttributeType.FLOAT, radius);
         vertex(x1, y2, matrix4f)
-                .element("Color", CustomVertexElementTypes.RENDER_COLOR, rectColors.x1y2Color())
-                .element("Rect Position", VertexElementType.FLOAT, pos[0], pos[1])
-                .element("Half Size", VertexElementType.FLOAT, halfSize[0], halfSize[1])
-                .element("Radius", VertexElementType.FLOAT, radius);
+                .attribute("Color", CustomVertexAttributeTypes.RENDER_COLOR, rectColors.x1y2Color())
+                .attribute("Rect Position", VertexAttributeType.FLOAT, pos[0], pos[1])
+                .attribute("Half Size", VertexAttributeType.FLOAT, halfSize[0], halfSize[1])
+                .attribute("Radius", VertexAttributeType.FLOAT, radius);
         vertex(x2, y2, matrix4f)
-                .element("Color", CustomVertexElementTypes.RENDER_COLOR, rectColors.x2y2Color())
-                .element("Rect Position", VertexElementType.FLOAT, pos[0], pos[1])
-                .element("Half Size", VertexElementType.FLOAT, halfSize[0], halfSize[1])
-                .element("Radius", VertexElementType.FLOAT, radius);
+                .attribute("Color", CustomVertexAttributeTypes.RENDER_COLOR, rectColors.x2y2Color())
+                .attribute("Rect Position", VertexAttributeType.FLOAT, pos[0], pos[1])
+                .attribute("Half Size", VertexAttributeType.FLOAT, halfSize[0], halfSize[1])
+                .attribute("Radius", VertexAttributeType.FLOAT, radius);
         vertex(x2, y1, matrix4f)
-                .element("Color", CustomVertexElementTypes.RENDER_COLOR, rectColors.x2y1Color())
-                .element("Rect Position", VertexElementType.FLOAT, pos[0], pos[1])
-                .element("Half Size", VertexElementType.FLOAT, halfSize[0], halfSize[1])
-                .element("Radius", VertexElementType.FLOAT, radius);
+                .attribute("Color", CustomVertexAttributeTypes.RENDER_COLOR, rectColors.x2y1Color())
+                .attribute("Rect Position", VertexAttributeType.FLOAT, pos[0], pos[1])
+                .attribute("Half Size", VertexAttributeType.FLOAT, halfSize[0], halfSize[1])
+                .attribute("Radius", VertexAttributeType.FLOAT, radius);
 
         return this;
     }

@@ -7,7 +7,7 @@ import com.ferra13671.cometrenderer.exceptions.impl.compile.CompileShaderExcepti
 import com.ferra13671.cometrenderer.exceptions.impl.vertex.*;
 import com.ferra13671.cometrenderer.glsl.shader.ShaderType;
 import com.ferra13671.cometrenderer.utils.GLVersion;
-import com.ferra13671.cometrenderer.vertex.element.VertexElementType;
+import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormatType;
 import lombok.experimental.UtilityClass;
 import org.apiguardian.api.API;
@@ -48,20 +48,20 @@ public class Exceptions {
         return new IllegalBuilderArgumentException(message);
     }
 
-    public CometException badVertexStructure(String missingElements) {
-        return new VertexStructureException(missingElements);
+    public CometException badVertexStructure(String missingAttributes) {
+        return new VertexStructureException(missingAttributes);
     }
 
-    public CometException illegalVertexElementStructure(VertexElementType<?> type, String reason) {
-        return new IllegalVertexElementStructureException(type, reason);
+    public CometException illegalVertexAttributeStructure(VertexAttributeType<?> type, String reason) {
+        return new IllegalVertexAttributeStructureException(type, reason);
     }
 
-    public CometException noSuchVertexElement(String name) {
-        return new NoSuchVertexElementException(name);
+    public CometException noSuchVertexAttribute(String name) {
+        return new NoSuchVertexAttributeException(name);
     }
 
-    public CometException vertexFormatOverflow(int maxElements) {
-        return new VertexFormatOverflowException(maxElements);
+    public CometException vertexFormatOverflow(int maxAttributes) {
+        return new VertexFormatOverflowException(maxAttributes);
     }
 
     public CometException allocatorOverflow(long needSize, long maxAllocatorSize, long freeSize) {
