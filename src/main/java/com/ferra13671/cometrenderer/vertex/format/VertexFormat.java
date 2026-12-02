@@ -2,6 +2,7 @@ package com.ferra13671.cometrenderer.vertex.format;
 
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.Exceptions;
+import com.ferra13671.cometrenderer.utils.Pair;
 import com.ferra13671.cometrenderer.vertex.attribute.VertexAttribute;
 import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import lombok.Getter;
@@ -55,37 +56,39 @@ public class VertexFormat implements Closeable {
     @Getter
     @API(status = API.Status.INTERNAL)
     private final int vertexSize;
-    /** Офсеты атрибутов формата вершины. **/
-    @Getter
-    @API(status = API.Status.INTERNAL)
-    private final int[] attributeOffsets;
     /** Буфер формата вершины, используемый для быстрой привязки атрибутов буферу вершин. **/
     private VertexFormatBuffer buffer = null;
 
     /**
-     * @param vertexAttributes список атрибутов формата вершины.
      * @param attributeNames список имен атрибутов формата вершины.
      */
     @API(status = API.Status.INTERNAL)
-    public VertexFormat(VertexFormatType type, List<VertexAttribute> vertexAttributes, List<String> attributeNames) {
+    public VertexFormat(VertexFormatType type, List<Pair<VertexAttributeType<?>, Integer>> attributesInfo, List<String> attributeNames) {
         this.type = type;
-        this.vertexAttributes = vertexAttributes.toArray(new VertexAttribute[0]);
+        this.vertexAttributes = new VertexAttribute[attributeNames.size()];
         this.names = attributeNames.toArray(new String[0]);
-        this.attributeOffsets = new int[this.vertexAttributes.length];
-        this.attributesMask = Arrays.stream(this.vertexAttributes).mapToInt(VertexAttribute::getMask).reduce(0, (a, b) -> a | b);
 
         int size = 0;
         int attributeOffset = 0;
-        for (int i = 0; i < this.vertexAttributes.length; i++) {
-            VertexAttribute vertexAttribute = this.vertexAttributes[i];
-            size += vertexAttribute.getSize();
+        for (int i = 0; i < attributeNames.size(); i++) {
+            Pair<VertexAttributeType<?>, Integer> info = attributesInfo.get(i);
+            VertexAttribute attribute = new VertexAttribute(
+                    i,
+                    info.right(),
+                    attributeOffset,
+                    info.left()
+            );
+            this.vertexAttributes[i] = attribute;
 
-            this.attributeOffsets[i] = attributeOffset;
-            attributeOffset += vertexAttribute.getSize();
+            size += attribute.getSize();
 
-            this.attributesForNames.put(this.names[i], vertexAttribute);
+            attributeOffset += attribute.getSize();
+
+            this.attributesForNames.put(this.names[i], attribute);
         }
         this.vertexSize = size;
+
+        this.attributesMask = Arrays.stream(this.vertexAttributes).mapToInt(VertexAttribute::getMask).reduce(0, (a, b) -> a | b);
     }
 
     @Override
@@ -149,17 +152,6 @@ public class VertexFormat implements Closeable {
     @API(status = API.Status.INTERNAL)
     public String getAttributeName(VertexAttribute vertexAttribute) {
         return this.names[vertexAttribute.getId()];
-    }
-
-    /**
-     * Возвращает оффсет для данного атрибута формата вершины.
-     *
-     * @param vertexAttribute атрибут формата вершины.
-     * @return оффсет для данного атрибута.
-     */
-    @API(status = API.Status.INTERNAL)
-    public int getAttributeOffset(VertexAttribute vertexAttribute) {
-        return this.attributeOffsets[vertexAttribute.getId()];
     }
 
     /**

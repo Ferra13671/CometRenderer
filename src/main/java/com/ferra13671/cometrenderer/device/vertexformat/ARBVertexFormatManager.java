@@ -104,7 +104,7 @@ public class ARBVertexFormatManager implements VertexFormatManager {
 
             for (int i = 0; i < attribute.getTypeCount(); i += primitivesPerAttribute) {
                 int counts = MathUtils.clamp(attribute.getTypeCount() - i, 1, primitivesPerAttribute);
-                int offset = format.getAttributeOffset(attribute) + (i * attribute.getType().offset());
+                int offset = attribute.getOffset() + (i * attribute.getType().offset());
 
                 CometRenderer.getDevice().getDirectStateManager().enableVertexAttributeArray(vaoId, attributeLocation);
 

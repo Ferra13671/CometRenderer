@@ -20,6 +20,7 @@ public class VertexAttribute {
     private final int typeCount;
     /** Размер атрибута в байтах. **/
     private final int size;
+    private final int offset;
     /** Тип данных атрибута. **/
     private final VertexAttributeType<?> type;
 
@@ -28,7 +29,7 @@ public class VertexAttribute {
      * @param count количество данных в атрибуте.
      * @param type тип данных атрибута.
      */
-    public VertexAttribute(int id, int count, VertexAttributeType<?> type) {
+    public VertexAttribute(int id, int count, int offset, VertexAttributeType<?> type) {
         type.verify();
 
         this.id = id;
@@ -36,6 +37,7 @@ public class VertexAttribute {
         this.count = count;
         this.typeCount = count * (type.size() / type.offset());
         this.size = count * type.size();
+        this.offset = offset;
         this.type = type;
     }
 }

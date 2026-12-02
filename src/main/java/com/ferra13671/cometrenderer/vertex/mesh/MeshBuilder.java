@@ -29,8 +29,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
     private final VertexFormat vertexFormat;
     /** Размер вершины. **/
     private final int vertexSize;
-    /** Массив отступов для атрибутов вершин. **/
-    private final int[] attributeOffsets;
+    private final int positionOffset;
     /** Маска полноценной вершины. **/
     private final int requiredMask;
     /** Закрывать аллокатор после сборки меша или нет. **/
@@ -56,7 +55,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
         this.drawMode = drawMode;
         this.vertexFormat = vertexFormat;
         this.vertexSize = vertexFormat.getVertexSize();
-        this.attributeOffsets = vertexFormat.getAttributeOffsets();
+        this.positionOffset = vertexFormat.getType() == VertexFormatType.PerVertex ? vertexFormat.getAttribute("Position").getOffset() : 0;
         this.requiredMask = vertexFormat.getType() == VertexFormatType.PerVertex ? vertexFormat.getAttributesMask() & ~1 : vertexFormat.getAttributesMask();
         this.closeAllocatorAfterBuild = closeAllocatorAfterBuild;
     }
@@ -160,7 +159,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
             if (l == -1L) {
                 throw new IllegalStateException("Not currently building vertex.");
             } else {
-                return l + this.attributeOffsets[attribute.getId()];
+                return l + attribute.getOffset();
             }
         }
     }
@@ -180,7 +179,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
         if (this.vertexFormat.getType() != VertexFormatType.PerVertex)
             throw Exceptions.badMeshStructure("vertex(x, y, z) supports only for per-vertex meshes");
 
-        long l = beginVertex() + this.attributeOffsets[0];
+        long l = beginVertex() + this.positionOffset;
 
         MemoryUtil.memPutFloat(l, x);
         MemoryUtil.memPutFloat(l + 4L, y);

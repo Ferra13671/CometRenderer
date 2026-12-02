@@ -4,7 +4,6 @@ import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.CometTags;
 import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.utils.Builder;
-import com.ferra13671.cometrenderer.vertex.attribute.VertexAttribute;
 import com.ferra13671.cometrenderer.vertex.attribute.VertexAttributeType;
 import com.ferra13671.cometrenderer.utils.Pair;
 import org.apiguardian.api.API;
@@ -62,13 +61,6 @@ public final class VertexFormatBuilder extends Builder<VertexFormat> {
 
     @Override
     public VertexFormat build() {
-        List<VertexAttribute> attributes = new ArrayList<>();
-        for (int i = 0; i < this.attributeNames.size(); i++) {
-            Pair<VertexAttributeType<?>, Integer> info = this.attributesInfo.get(i);
-
-            attributes.add(new VertexAttribute(i, info.right(), info.left()));
-        }
-
-        return new VertexFormat(this.type, attributes, this.attributeNames);
+        return new VertexFormat(this.type, this.attributesInfo, this.attributeNames);
     }
 }
