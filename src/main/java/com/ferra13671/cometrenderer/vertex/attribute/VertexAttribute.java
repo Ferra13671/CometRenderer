@@ -10,6 +10,8 @@ import org.apiguardian.api.API;
 @Getter
 @API(status = API.Status.INTERNAL, since = "1.4")
 public class VertexAttribute {
+    /** Имя атрибута. **/
+    private final String name;
     /** Айди атрибута в формате вершины. **/
     private final int id;
     /** Маска атрибута. **/
@@ -29,9 +31,10 @@ public class VertexAttribute {
      * @param count количество данных в атрибуте.
      * @param type тип данных атрибута.
      */
-    public VertexAttribute(int id, int count, int offset, VertexAttributeType<?> type) {
+    public VertexAttribute(String name, int id, int count, int offset, VertexAttributeType<?> type) {
         type.verify();
 
+        this.name = name;
         this.id = id;
         this.mask = 1 << this.id;
         this.count = count;

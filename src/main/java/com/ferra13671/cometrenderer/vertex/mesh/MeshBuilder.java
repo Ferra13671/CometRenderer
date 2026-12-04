@@ -135,7 +135,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
 
     private void assertVertexStructure() {
         if (this.vertexCount != 0 && this.currentMask != 0) {
-            String missingAttributes = this.vertexFormat.getAttributesFromMask(this.currentMask).map(this.vertexFormat::getAttributeName).collect(Collectors.joining(", "));
+            String missingAttributes = this.vertexFormat.getAttributesFromMask(this.currentMask).map(VertexAttribute::getName).collect(Collectors.joining(", "));
             throw Exceptions.badVertexStructure(missingAttributes);
         }
     }

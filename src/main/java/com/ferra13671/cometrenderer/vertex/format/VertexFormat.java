@@ -45,8 +45,6 @@ public class VertexFormat implements Closeable {
     @Getter
     @API(status = API.Status.INTERNAL)
     private final VertexAttribute[] vertexAttributes;
-    /** Массив имен атрибутов формата вершины. **/
-    private final String[] names;
     private final HashMap<String, VertexAttribute> attributesForNames = new HashMap<>();
     /** Маска формата вершины, используемая в билдере меша для проверки целостности вершины при окончании её сборки. **/
     @Getter
@@ -66,13 +64,13 @@ public class VertexFormat implements Closeable {
     public VertexFormat(VertexFormatType type, List<Pair<VertexAttributeType<?>, Integer>> attributesInfo, List<String> attributeNames) {
         this.type = type;
         this.vertexAttributes = new VertexAttribute[attributeNames.size()];
-        this.names = attributeNames.toArray(new String[0]);
 
         int size = 0;
         int attributeOffset = 0;
         for (int i = 0; i < attributeNames.size(); i++) {
             Pair<VertexAttributeType<?>, Integer> info = attributesInfo.get(i);
             VertexAttribute attribute = new VertexAttribute(
+                    attributeNames.get(i),
                     i,
                     info.right(),
                     attributeOffset,
@@ -84,7 +82,7 @@ public class VertexFormat implements Closeable {
 
             attributeOffset += attribute.getSize();
 
-            this.attributesForNames.put(this.names[i], attribute);
+            this.attributesForNames.put(attribute.getName(), attribute);
         }
         this.vertexSize = size;
 
@@ -142,19 +140,6 @@ public class VertexFormat implements Closeable {
     }
 
     /**
-     * Возвращает имя атрибута формата вершины.
-     *
-     * @param vertexAttribute атрибут формата вершины.
-     * @return имя атрибута формата вершины.
-     *
-     * @see VertexAttribute
-     */
-    @API(status = API.Status.INTERNAL)
-    public String getAttributeName(VertexAttribute vertexAttribute) {
-        return this.names[vertexAttribute.getId()];
-    }
-
-    /**
      * Создаёт новый буфер формата вершины, если он ещё не был создан, и возвращает его.
      *
      * @param bufferSupplier метод, создающий новый буфер формата вершины.
@@ -172,11 +157,8 @@ public class VertexFormat implements Closeable {
     public VertexFormatBuilder toBuilder() {
         VertexFormatBuilder builder = new VertexFormatBuilder(this.type);
 
-        for (String name : this.names) {
-            VertexAttribute attribute = this.attributesForNames.get(name);
-
-            builder.attribute(name, attribute.getType(), attribute.getCount());
-        }
+        for (VertexAttribute attribute : this.vertexAttributes)
+            builder.attribute(attribute.getName(), attribute.getType(), attribute.getCount());
 
         return builder;
     }
@@ -190,7 +172,7 @@ public class VertexFormat implements Closeable {
         VertexFormatBuilder builder = new VertexFormatBuilder(type);
 
         if (type == VertexFormatType.PerVertex)
-            builder.attribute("Position", VertexAttributeType.FLOAT, 3);
+            builder.attribute("Position", VertexAttributeType.VECTOR_3_FLOAT, 1);
 
         return builder;
     }
