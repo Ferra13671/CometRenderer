@@ -14,20 +14,20 @@ import java.nio.ByteBuffer;
  * Объект, представляющий собой сборщик буффера индексов для определенного буффера вершин.
  * Данный сборщик позволяет разбивать при помощи индексов объекты на множество составляющих.
  *
- * @see Triangulator
+ * @see Indexer
  * @see IndexType
  * @see GpuBuffer
  */
 @API(status = API.Status.MAINTAINED, since = "1.4")
 public final class IndexBufferGenerator {
-	/** Количество вершин до триангуляции. **/
+	/** Количество вершин до индексирования. **/
 	@Getter
-	private final int vertexCountInShape;
-	/** Количество вершин после триангуляции. **/
+	private final int vertexCountShape;
+	/** Количество вершин после индексирования. **/
 	@Getter
-	private final int vertexCountInTriangulated;
-	/** Триангулятор. **/
-	private final Triangulator triangulator;
+	private final int vertexCountIndexed;
+	/** Индексатор. **/
+	private final Indexer indexer;
 	/** Буффер индексов. **/
 	private GpuBuffer indexBuffer;
 	/** Тип индексов. **/
@@ -36,10 +36,10 @@ public final class IndexBufferGenerator {
 	/** Прошлый требуемый размер. Необходимо для того, что бы если несколько раз отрисовывать одни и те же вершины, то не нужно было каждый раз создавать новый буффер индексов. **/
 	private int size;
 
-	public IndexBufferGenerator(int vertexCountInShape, int vertexCountInTriangulated, Triangulator triangulator) {
-		this.vertexCountInShape = vertexCountInShape;
-		this.vertexCountInTriangulated = vertexCountInTriangulated;
-		this.triangulator = triangulator;
+	public IndexBufferGenerator(int vertexCountShape, int vertexCountIndexed, Indexer indexer) {
+		this.vertexCountShape = vertexCountShape;
+		this.vertexCountIndexed = vertexCountIndexed;
+		this.indexer = indexer;
 	}
 
 	/**
@@ -49,7 +49,7 @@ public final class IndexBufferGenerator {
 	 * @return количество индексов для данного количества вершин.
 	 */
 	public int getIndexCount(int vertices) {
-		return vertices / this.vertexCountInShape * this.vertexCountInTriangulated;
+		return vertices / this.vertexCountShape * this.vertexCountIndexed;
 	}
 
 	/**
@@ -70,15 +70,15 @@ public final class IndexBufferGenerator {
 	}
 
 	private GpuBuffer generateIndexBuffer(int requiredSize) {
-		requiredSize = MathUtils.roundUpToMultiple(requiredSize, this.vertexCountInTriangulated);
+		requiredSize = MathUtils.roundUpToMultiple(requiredSize, this.vertexCountIndexed);
 
 		this.indexType = IndexType.best(requiredSize);
 		ByteBuffer buffer = MemoryUtil.memAlloc(requiredSize * indexType.bytes);
 
-		int shapeCount = requiredSize / this.vertexCountInTriangulated;
+		int shapeCount = requiredSize / this.vertexCountIndexed;
 		try {
 			for (int i = 0; i < shapeCount; i++)
-				this.triangulator.accept(
+				this.indexer.accept(
 						new IndexList() {
 							@Override
 							public void index(int index) {
@@ -91,7 +91,7 @@ public final class IndexBufferGenerator {
 									index(index);
 							}
 						},
-						i * this.vertexCountInShape
+						i * this.vertexCountShape
 				);
 
 			buffer.flip();

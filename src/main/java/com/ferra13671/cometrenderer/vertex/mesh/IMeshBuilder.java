@@ -23,6 +23,7 @@ public interface IMeshBuilder {
      *
      * @return сборщик меша.
      */
+    @API(status = API.Status.EXPERIMENTAL, since = "3.1")
     IMeshBuilder beginInstance();
 
     /**
