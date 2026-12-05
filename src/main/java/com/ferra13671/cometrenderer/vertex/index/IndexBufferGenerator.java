@@ -8,6 +8,7 @@ import lombok.Getter;
 import org.apiguardian.api.API;
 import org.lwjgl.system.MemoryUtil;
 
+import java.io.Closeable;
 import java.nio.ByteBuffer;
 
 /**
@@ -19,7 +20,7 @@ import java.nio.ByteBuffer;
  * @see GpuBuffer
  */
 @API(status = API.Status.MAINTAINED, since = "1.4")
-public final class IndexBufferGenerator {
+public final class IndexBufferGenerator implements Closeable {
 	/** Количество вершин до индексирования. **/
 	@Getter
 	private final int vertexCountShape;
@@ -67,6 +68,14 @@ public final class IndexBufferGenerator {
 			this.size = requiredSize;
 		}
 		return this.indexBuffer;
+	}
+
+	@Override
+	public void close() {
+		if (this.indexBuffer != null) {
+			this.indexBuffer.close();
+			this.indexBuffer = null;
+		}
 	}
 
 	private GpuBuffer generateIndexBuffer(int requiredSize) {

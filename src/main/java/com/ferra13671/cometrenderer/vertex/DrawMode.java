@@ -4,6 +4,8 @@ import com.ferra13671.cometrenderer.vertex.index.IndexBufferGenerator;
 import org.apiguardian.api.API;
 import org.lwjgl.opengl.GL11;
 
+import java.io.Closeable;
+
 /**
  * Тип отрисовки вершин.
  *
@@ -11,7 +13,7 @@ import org.lwjgl.opengl.GL11;
  * @param indexBufferGenerator генератор буффера индексов.
  */
 @API(status = API.Status.MAINTAINED, since = "1.4")
-public record DrawMode(int glId, IndexBufferGenerator indexBufferGenerator) {
+public record DrawMode(int glId, IndexBufferGenerator indexBufferGenerator) implements Closeable {
 	public static final DrawMode LINES = new DrawMode(GL11.GL_LINES, null);
 	public static final DrawMode LINE_STRIP = new DrawMode(GL11.GL_LINE_STRIP, null);
 	public static final DrawMode TRIANGLES = new DrawMode(GL11.GL_TRIANGLES, null);
@@ -34,5 +36,11 @@ public record DrawMode(int glId, IndexBufferGenerator indexBufferGenerator) {
 	@API(status = API.Status.MAINTAINED, since = "2.9.1")
 	public int getIndexCount(int vertexCount) {
 		return this.indexBufferGenerator == null ? vertexCount : this.indexBufferGenerator.getIndexCount(vertexCount);
+	}
+
+	@Override
+	public void close() {
+		if (this.indexBufferGenerator != null)
+			this.indexBufferGenerator.close();
 	}
 }
