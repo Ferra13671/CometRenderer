@@ -118,5 +118,5 @@ public class CustomDrawMode {
                         firstVertexIndex + 6
                 )
             )
-            );
+    );
 }
