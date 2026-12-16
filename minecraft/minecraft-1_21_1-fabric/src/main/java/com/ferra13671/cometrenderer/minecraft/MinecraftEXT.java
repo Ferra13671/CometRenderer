@@ -5,6 +5,7 @@ import com.ferra13671.cometrenderer.sampler.unit.SamplerUnitBindable;
 import com.ferra13671.cometrenderer.sampler.unit.TextureUnitBindable;
 import com.ferra13671.cometrenderer.sampler.unit.UnitBindable;
 import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.apiguardian.api.API;
@@ -22,9 +23,12 @@ public class MinecraftEXT {
         CometRenderer.getCurrentProgram().bind();
 
         MeshData.DrawState drawState = meshData.drawState();
-        if (drawState.indexCount() > 0) {
-            drawState.format().getImmediateDrawVertexBuffer().upload(meshData);
-            drawState.format().getImmediateDrawVertexBuffer().draw();
+        if (drawState.vertexCount() > 0) {
+            VertexBuffer vertexBuffer = drawState.format().getImmediateDrawVertexBuffer();
+
+            vertexBuffer.bind();
+            vertexBuffer.upload(meshData);
+            vertexBuffer.draw();
         }
 
         if (close)

@@ -11,6 +11,7 @@ import com.ferra13671.cometrenderer.sampler.unit.UnitBindable;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.opengl.GlBuffer;
 import com.mojang.blaze3d.opengl.GlConst;
+import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.MeshData;
@@ -41,15 +42,18 @@ public class MinecraftEXT {
             GpuBuffer indexBuffer = shapeIndexBuffer.getBuffer(drawState.indexCount());
             VertexFormat.IndexType indexType = shapeIndexBuffer.type();
 
+            ((GlDevice) RenderSystem.getDevice()).vertexArrayCache().bindVertexArray(
+                    drawState.format(),
+                    (GlBuffer) vertexBuffer
+            );
             GL15.glBindBuffer(GlConst.GL_ELEMENT_ARRAY_BUFFER, ((IGlBuffer) indexBuffer)._getHandle());
+
             GL11.glDrawElements(
                     GlConst.toGl(drawState.mode()),
                     drawState.indexCount(),
                     GlConst.toGl(indexType),
                     0
             );
-
-            vertexBuffer.close();
         }
 
         if (close)

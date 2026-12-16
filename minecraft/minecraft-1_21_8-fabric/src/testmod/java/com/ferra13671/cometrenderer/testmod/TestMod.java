@@ -2,6 +2,7 @@ package com.ferra13671.cometrenderer.testmod;
 
 import com.ferra13671.cometrenderer.minecraft.MinecraftEXT;
 import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.blaze3d.vertex.*;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -26,11 +27,22 @@ public class TestMod implements PreLaunchEntrypoint, Mc {
 
         RenderHudCallback.EVENT.register(() -> {
             instance.setupUIMatrix();
-            UIRenderTest.draw(MinecraftEXT.getTextureSampler(Minecraft.getInstance().getTextureManager().getTexture(
-                    ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cobblestone.png")
-            )));
+            UIRenderTest.draw(
+                    MinecraftEXT.getTextureSampler(Minecraft.getInstance().getTextureManager().getTexture(
+                        ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cobblestone.png")
+                    )),
+                    createMinecraftTestBuffer(50, 50, 100, 100)
+            );
         });
         RenderWorldCallback.EVENT.register(this::renderBoxes);
+    }
+
+    public MeshData createMinecraftTestBuffer(float x1, float y1, float width, float height) {
+        return ((BufferBuilder) Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION)
+                .addVertex(x1, y1, 0)
+                .addVertex(x1, y1 + height, 0)
+                .addVertex(x1 + width, y1 + height, 0)
+                .addVertex(x1 + width, y1, 0)).buildOrThrow();
     }
 
     public void renderBoxes() {

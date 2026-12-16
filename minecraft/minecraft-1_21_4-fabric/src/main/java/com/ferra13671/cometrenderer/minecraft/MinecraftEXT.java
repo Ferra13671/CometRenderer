@@ -9,6 +9,7 @@ import com.ferra13671.cometrenderer.sampler.unit.TextureUnitBindable;
 import com.ferra13671.cometrenderer.sampler.unit.UnitBindable;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.apiguardian.api.API;
@@ -27,8 +28,11 @@ public class MinecraftEXT {
 
         MeshData.DrawState drawState = meshData.drawState();
         if (drawState.indexCount() > 0) {
-            drawState.format().getImmediateDrawVertexBuffer().upload(meshData);
-            drawState.format().getImmediateDrawVertexBuffer().draw();
+            VertexBuffer vertexBuffer = drawState.format().getImmediateDrawVertexBuffer();
+
+            vertexBuffer.bind();
+            vertexBuffer.upload(meshData);
+            vertexBuffer.draw();
         }
 
         if (close)

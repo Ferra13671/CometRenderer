@@ -187,8 +187,8 @@ public class CRMController extends AbstractCRMController {
         RenderSystem.setProjectionMatrix(
                 (new Matrix4f()).setOrtho(
                         0.0F,
-                        (float)((double)Minecraft.getInstance().getWindow().getWidth() / scale),
-                        (float)((double)Minecraft.getInstance().getWindow().getHeight() / scale),
+                        (float)((double) Minecraft.getInstance().getWindow().getWidth() / scale),
+                        (float)((double) Minecraft.getInstance().getWindow().getHeight() / scale),
                         0.0F,
                         1000.0F,
                         21000.0F
