@@ -8,7 +8,6 @@ import com.ferra13671.cometrenderer.minecraft.mixins.IGlBuffer;
 import com.ferra13671.cometrenderer.sampler.unit.SamplerUnitBindable;
 import com.ferra13671.cometrenderer.sampler.unit.TextureUnitBindable;
 import com.ferra13671.cometrenderer.sampler.unit.UnitBindable;
-import com.ferra13671.cometrenderer.utils.BufferRenderer;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.opengl.GlBuffer;
@@ -29,13 +28,19 @@ import org.lwjgl.opengl.GL15;
 @API(status = API.Status.MAINTAINED, since = "3.0")
 @UtilityClass
 public class MinecraftEXT {
-    private final BufferRenderer<MeshData> renderer = (builtBuffer, close) -> {
-        MeshData.DrawState drawState = builtBuffer.drawState();
 
+    public void draw(MeshData meshData) {
+        draw(meshData, true);
+    }
+
+    public void draw(MeshData meshData, boolean close) {
+        CometRenderer.getCurrentProgram().bind();
+
+        MeshData.DrawState drawState = meshData.drawState();
         if (drawState.indexCount() > 0) {
             RenderSystem.AutoStorageIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(drawState.mode());
 
-            GpuBuffer vertexBuffer = RenderSystem.getDevice().createBuffer(() -> "CometRenderer vertex mesh", 40, builtBuffer.vertexBuffer());
+            GpuBuffer vertexBuffer = RenderSystem.getDevice().createBuffer(() -> "CometRenderer vertex mesh", 40, meshData.vertexBuffer());
             GpuBuffer indexBuffer = shapeIndexBuffer.getBuffer(drawState.indexCount());
             VertexFormat.IndexType indexType = shapeIndexBuffer.type();
 
@@ -53,16 +58,9 @@ public class MinecraftEXT {
 
             vertexBuffer.close();
         }
+
         if (close)
-            builtBuffer.close();
-    };
-
-    public void draw(MeshData meshData) {
-        draw(meshData, true);
-    }
-
-    public void draw(MeshData meshData, boolean close) {
-        CometRenderer.draw(renderer, meshData, close);
+            meshData.close();
     }
 
     public UnitBindable[] getTextureSampler(@Nullable AbstractTexture abstractTexture) {
