@@ -111,7 +111,7 @@ public class AllocatorPool implements AutoCloseable {
             return;
         }
 
-        this.free.addLast(allocator);
+        this.free.addFirst(allocator);
     }
 
     /**

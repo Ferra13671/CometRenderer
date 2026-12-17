@@ -271,7 +271,7 @@ public class CometRenderer {
         initRegistry();
 
         device = new GLDevice(config);
-        allocatorPool = new AllocatorPool(config.getDefaultMeshAllocatorSize(), config.getAllocatorPoolSize());
+        allocatorPool = new AllocatorPool(config.getAllocatorPoolSize(), config.getDefaultMeshAllocatorSize());
 
         registry.setImmutable(CometTags.INITIALIZED, true);
     }
