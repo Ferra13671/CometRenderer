@@ -167,7 +167,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
     @Override
     public IMeshBuilder beginInstance() {
         if (this.vertexFormat.getType() != VertexFormatType.PerInstance)
-            throw Exceptions.badMeshStructure("nextVertex() supports only for per-vertex meshes");
+            throw Exceptions.badMeshStructure("nextVertex() supports only for per-instance meshes");
 
         beginVertex();
 
