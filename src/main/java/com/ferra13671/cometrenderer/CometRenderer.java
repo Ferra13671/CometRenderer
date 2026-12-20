@@ -798,10 +798,15 @@ public class CometRenderer {
      */
     @API(status = API.Status.STABLE, since = "1.7")
     public void draw(IMesh mesh, boolean close) {
+        Objects.requireNonNull(mesh, "mesh");
+
         int vertexCount = mesh.getVertexCount();
 
         if (vertexCount > 0) {
-            getCurrentProgram().bind();
+            Program program = getCurrentProgram();
+
+            Objects.requireNonNull(program, "current program");
+            program.bind();
 
             DrawMode drawMode = mesh.getDrawMode();
             device.getVertexFormatManager().bindFormatBuffer(mesh.getVertexBuffer(), mesh.getVertexFormat());
@@ -866,22 +871,29 @@ public class CometRenderer {
      */
     @API(status = API.Status.EXPERIMENTAL, since = "3.1")
     public void drawInstanced(InstancedMesh instancedMesh, boolean close) {
-        int vertexCount = instancedMesh.perVertexMesh().getVertexCount();
+        Objects.requireNonNull(instancedMesh, "instanced mesh");
+
+        IMesh perVertexMesh = instancedMesh.perVertexMesh();
+
+        int vertexCount = perVertexMesh.getVertexCount();
 
         if (vertexCount > 0 && instancedMesh.instanceCount() > 0) {
-            getCurrentProgram().bind();
+            Program program = getCurrentProgram();
+
+            Objects.requireNonNull(program, "current program");
+            program.bind();
 
             device.getVertexFormatManager().bindInstancedFormatBuffer(
-                    instancedMesh.perVertexMesh().getVertexBuffer(),
+                    perVertexMesh.getVertexBuffer(),
                     instancedMesh.perInstanceMesh().getVertexBuffer(),
                     instancedMesh.vertexFormat()
             );
 
-            DrawMode drawMode = instancedMesh.perVertexMesh().getDrawMode();
+            DrawMode drawMode = perVertexMesh.getDrawMode();
             IndexBufferGenerator ibg = drawMode.indexBufferGenerator();
 
             if (ibg != null) {
-                int indexCount = instancedMesh.perVertexMesh().getIndexCount();
+                int indexCount = perVertexMesh.getIndexCount();
                 GpuBuffer indexBuffer = ibg.getIndexBuffer(indexCount);
 
                 if (indexBuffer.getTarget() != BufferTarget.ELEMENT_ARRAY_BUFFER)
@@ -924,7 +936,11 @@ public class CometRenderer {
     @Deprecated(forRemoval = true)
     @API(status = API.Status.DEPRECATED, since = "3.1")
     public <T> void draw(BufferRenderer<T> bufferRenderer, T buffer, boolean close) {
-        getCurrentProgram().bind();
+        Program program = getCurrentProgram();
+
+        Objects.requireNonNull(program, "current program");
+        program.bind();
+
         bufferRenderer.draw(buffer, close);
     }
 

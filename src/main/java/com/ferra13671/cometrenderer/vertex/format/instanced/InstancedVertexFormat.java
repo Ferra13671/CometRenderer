@@ -5,17 +5,16 @@ import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormat;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormatType;
 import lombok.Getter;
-import lombok.Setter;
 import org.apiguardian.api.API;
 
 import java.io.Closeable;
 import java.util.function.Supplier;
 
 @API(status = API.Status.EXPERIMENTAL, since = "3.1")
-@Getter
-@Setter
 public class InstancedVertexFormat implements Closeable {
+    @Getter
     private final VertexFormat perVertexFormat;
+    @Getter
     private final VertexFormat perInstanceFormat;
 
     private InstancedVertexFormatBuffer buffer = null;
@@ -30,6 +29,7 @@ public class InstancedVertexFormat implements Closeable {
         this.perInstanceFormat = perInstanceFormat;
     }
 
+    @API(status = API.Status.INTERNAL)
     public InstancedVertexFormatBuffer getOrCreateBuffer(Supplier<InstancedVertexFormatBuffer> supplier) {
         if (this.buffer == null)
             this.buffer = supplier.get();
