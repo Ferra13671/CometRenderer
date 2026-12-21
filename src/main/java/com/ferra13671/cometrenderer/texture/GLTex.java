@@ -3,7 +3,7 @@ package com.ferra13671.cometrenderer.texture;
 import org.apiguardian.api.API;
 
 @API(status = API.Status.EXPERIMENTAL, since = "3.0")
-public interface GLTex {
+public interface GLTex extends AutoCloseable {
 
     String getName();
 
@@ -25,5 +25,6 @@ public interface GLTex {
 
     int getId();
 
-    void delete();
+    @Override
+    void close();
 }

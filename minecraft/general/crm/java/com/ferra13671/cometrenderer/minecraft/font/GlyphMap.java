@@ -101,6 +101,6 @@ public class GlyphMap implements Closeable {
 
     @Override
     public void close() {
-        this.texture.delete();
+        this.texture.close();
     }
 }

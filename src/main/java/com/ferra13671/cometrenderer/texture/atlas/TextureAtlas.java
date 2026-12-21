@@ -6,6 +6,7 @@ import org.apiguardian.api.API;
 import java.util.*;
 
 @API(status = API.Status.EXPERIMENTAL, since = "3.0")
+//TODO assert close
 public class TextureAtlas implements GLTex {
     private final GLTexture texture;
     private final HashMap<String, TextureBorder> borders = new HashMap<>();
@@ -72,8 +73,8 @@ public class TextureAtlas implements GLTex {
     }
 
     @Override
-    public void delete() {
-        this.texture.delete();
+    public void close() {
+        this.texture.close();
     }
 
     @Override

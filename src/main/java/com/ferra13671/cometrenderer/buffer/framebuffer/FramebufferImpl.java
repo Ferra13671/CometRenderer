@@ -232,14 +232,14 @@ public class FramebufferImpl implements Framebuffer {
 
     private void deleteColor() {
         if (this.colorTexture != null) {
-            this.colorTexture.delete();
+            this.colorTexture.close();
             this.colorTexture = null;
         }
     }
 
     private void deleteDepthAndStencil() {
         if (this.depthAndStencilTexture != null) {
-            this.depthAndStencilTexture.delete();
+            this.depthAndStencilTexture.close();
             this.depthAndStencilTexture = null;
         }
     }

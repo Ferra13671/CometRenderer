@@ -19,6 +19,7 @@ import static org.lwjgl.stb.STBImage.nstbi_image_free;
 
 @API(status = API.Status.EXPERIMENTAL, since = "3.0")
 @Getter
+//TODO assert close
 public class GLTexture implements GLTex {
     protected int id;
 
@@ -84,7 +85,7 @@ public class GLTexture implements GLTex {
                 .build()
         );
 
-        framebuffer.getColorTexture().delete();
+        framebuffer.getColorTexture().close();
         framebuffer.setColorTexture(this);
         framebuffer.bind(true);
 
@@ -145,7 +146,7 @@ public class GLTexture implements GLTex {
     }
 
     @Override
-    public void delete() {
+    public void close() {
         CometRenderer.getDevice().deleteTexture(this.getId());
     }
 

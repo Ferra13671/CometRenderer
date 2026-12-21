@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 @API(status = API.Status.EXPERIMENTAL, since = "3.0")
+//TODO assert close
 public class GLGif implements GLTex {
     @Getter
     protected final String name;
@@ -121,9 +122,9 @@ public class GLGif implements GLTex {
     }
 
     @Override
-    public void delete() {
+    public void close() {
         for (GLGifFrame frame : this.frames)
-            frame.texture().delete();
+            frame.texture().close();
     }
 
     @Override
