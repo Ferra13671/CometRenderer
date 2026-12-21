@@ -50,7 +50,7 @@ public class PostEffectPipeline {
 
         context.mesh().close();
         for (Framebuffer f : context.framebuffers().values())
-            f.delete();
+            f.close();
     }
 
     public static PostEffectPipelineBuilder builder() {

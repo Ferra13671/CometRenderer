@@ -3,7 +3,7 @@ package com.ferra13671.cometrenderer.buffer.framebuffer;
 import org.apiguardian.api.API;
 
 @API(status = API.Status.STABLE, since = "2.0")
-public interface Framebuffer {
+public interface Framebuffer extends AutoCloseable {
 
     @API(status = API.Status.MAINTAINED, since = "3.1")
     String getName();
@@ -49,5 +49,12 @@ public interface Framebuffer {
 
     void clearAll();
 
-    void delete();
+    @API(status = API.Status.DEPRECATED, since = "3.1")
+    @Deprecated(forRemoval = true)
+    default void delete() {
+        close();
+    }
+
+    @Override
+    void close();
 }

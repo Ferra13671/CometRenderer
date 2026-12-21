@@ -97,7 +97,7 @@ public class GLTexture implements GLTex {
         );
 
         framebuffer.setColorTexture(null);
-        framebuffer.delete();
+        framebuffer.close();
 
         return texture;
     }

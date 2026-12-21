@@ -33,6 +33,7 @@ import java.util.function.Function;
  */
 @API(status = API.Status.MAINTAINED, since = "1.4")
 @Builder
+//TODO Remove long boxing
 public record VertexAttributeType<T>(String name, int offset, int primitivesCount, int primitivesPerAttribute, int glId, Class<T> clazz, BiConsumer<Long, T[]> uploadConsumer) {
     public static final VertexAttributeType<Float> FLOAT = builder(Float.class)
             .name("Float")

@@ -148,7 +148,7 @@ public class MinecraftFramebuffer implements Framebuffer {
     }
 
     @Override
-    public void delete() {
+    public void close() {
         this.framebuffer.destroyBuffers();
     }
 }

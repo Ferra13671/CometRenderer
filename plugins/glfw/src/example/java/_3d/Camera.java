@@ -10,7 +10,7 @@ import org.joml.Vector3f;
 @Setter
 public class Camera {
     private Vector3f position = new Vector3f(0f, 0f, 0f);
-    private Vector2f rotation = new Vector2f(0f, 0f);
+    private Vector2f rotation = new Vector2f(0f, -89.9f);
 
     public void move(Vector3f delta) {
         this.position = this.position.add(delta);

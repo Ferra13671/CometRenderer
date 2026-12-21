@@ -35,6 +35,8 @@ public class FramebufferImpl implements Framebuffer {
 
     private GLTexture mainTexture;
 
+    private boolean closed = false;
+
     public FramebufferImpl(FramebufferInfo framebufferInfo) {
         this.id = CometRenderer.getDevice().createFramebuffer();
 
@@ -54,6 +56,8 @@ public class FramebufferImpl implements Framebuffer {
 
     @Override
     public void resize(int width, int height) {
+        assertClosed();
+
         if (width <= 0 || height <= 0)
             return;
 
@@ -83,6 +87,8 @@ public class FramebufferImpl implements Framebuffer {
 
     @API(status = API.Status.INTERNAL, since = "3.0")
     public void setColorTexture(GLTexture colorTexture) {
+        assertClosed();
+
         this.colorTexture = colorTexture;
         this.mainTexture = isUseColor() ? this.colorTexture : this.depthAndStencilTexture;
 
@@ -91,6 +97,8 @@ public class FramebufferImpl implements Framebuffer {
 
     @API(status = API.Status.INTERNAL, since = "3.0")
     public void setDepthAndStencilTexture(GLTexture depthAndStencilTexture) {
+        assertClosed();
+
         if (isUseDepth()) {
             this.depthAndStencilTexture = depthAndStencilTexture;
             this.mainTexture = isUseColor() ? this.colorTexture : this.depthAndStencilTexture;
@@ -101,26 +109,36 @@ public class FramebufferImpl implements Framebuffer {
 
     @Override
     public int getColorTextureId() {
+        assertClosed();
+
         return this.colorTexture != null ? this.colorTexture.getId() : -1;
     }
 
     @Override
     public int getDepthAndStencilTextureId() {
+        assertClosed();
+
         return this.depthAndStencilTexture != null ? this.depthAndStencilTexture.getId() : -1;
     }
 
     @Override
     public int getWidth() {
+        assertClosed();
+
         return this.mainTexture.getWidth();
     }
 
     @Override
     public int getHeight() {
+        assertClosed();
+
         return this.mainTexture.getHeight();
     }
 
     @Override
     public void bind(boolean setViewport) {
+        assertClosed();
+
         CometRenderer.getDevice().getPipelineStateManager().setFramebuffer(getId());
 
         setViewport(setViewport);
@@ -128,11 +146,15 @@ public class FramebufferImpl implements Framebuffer {
 
     @Override
     public void bindRead() {
+        assertClosed();
+
         CometRenderer.getDevice().getPipelineStateManager().setReadFramebuffer(getId());
     }
 
     @Override
     public void bindDraw(boolean setViewport) {
+        assertClosed();
+
         CometRenderer.getDevice().getPipelineStateManager().setDrawFramebuffer(getId());
 
         setViewport(setViewport);
@@ -145,6 +167,8 @@ public class FramebufferImpl implements Framebuffer {
 
     @Override
     public void blit(Framebuffer target, boolean copyDepth, boolean copyStencil) {
+        assertClosed();
+
         CometRenderer.getDevice().blitFramebuffer(
                 getId(), getWidth(), getHeight(),
                 target.getId(), target.getWidth(), target.getHeight(),
@@ -154,6 +178,8 @@ public class FramebufferImpl implements Framebuffer {
 
     @Override
     public void blit(int targetFramebufferId, int width, int height, boolean copyDepth, boolean copyStencil) {
+        assertClosed();
+
         CometRenderer.getDevice().blitFramebuffer(
                 getId(), getWidth(), getHeight(),
                 targetFramebufferId, width, height,
@@ -163,6 +189,8 @@ public class FramebufferImpl implements Framebuffer {
 
     @Override
     public void clearColor() {
+        assertClosed();
+
         bind(false);
         GL11.glClearColor(this.clearColor.getRed() / 255f, this.clearColor.getGreen() / 255f, this.clearColor.getBlue() / 255f, this.clearColor.getAlpha() / 255f);
         GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
@@ -170,6 +198,8 @@ public class FramebufferImpl implements Framebuffer {
 
     @Override
     public void clearDepth() {
+        assertClosed();
+
         bind(false);
         GL11.glClearDepth(this.clearDepth);
         GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
@@ -177,6 +207,8 @@ public class FramebufferImpl implements Framebuffer {
 
     @Override
     public void clearStencil() {
+        assertClosed();
+
         bind(false);
         GL11.glClearStencil(this.clearStencil);
         GL11.glClear(GL11.GL_STENCIL_BUFFER_BIT);
@@ -184,6 +216,8 @@ public class FramebufferImpl implements Framebuffer {
 
     @Override
     public void clearAll() {
+        assertClosed();
+
         bind(false);
         GL11.glClearColor(this.clearColor.getRed() / 255f, this.clearColor.getGreen() / 255f, this.clearColor.getBlue() / 255f, this.clearColor.getAlpha() / 255f);
         GL11.glClearDepth(this.clearDepth);
@@ -210,8 +244,17 @@ public class FramebufferImpl implements Framebuffer {
         }
     }
 
+    private void assertClosed() {
+        if (this.closed)
+            throw new IllegalStateException(String.format("Framebuffer[%s] is closed.", getName()));
+    }
+
     @Override
-    public void delete() {
+    public void close() {
+        if (this.closed)
+            return;
+
+        this.closed = true;
         deleteTextures();
         CometRenderer.getDevice().deleteFramebuffer(getId());
     }
