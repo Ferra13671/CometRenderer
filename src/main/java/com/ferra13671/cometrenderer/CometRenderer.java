@@ -478,6 +478,45 @@ public class CometRenderer {
     }
 
     /**
+     * Устанавливает константы смешивания (blend constants), используемые
+     * факторами смешивания, которые ссылаются на константу:
+     * {@code CONSTANT_COLOR}, {@code ONE_MINUS_CONSTANT_COLOR},
+     * {@code CONSTANT_ALPHA}, {@code ONE_MINUS_CONSTANT_ALPHA}
+     * (см. {@link SrcFactor} и {@link DstFactor}).
+     * <p>
+     * Константы применяются только в тех случаях, когда в формуле смешивания
+     * выбран соответствующий константный фактор. Если ни один из активных
+     * факторов не ссылается на константу, установка значений не влияет на
+     * результат смешивания.
+     * <p>
+     * По умолчанию все константы равны {@code 0}. Значения кэшируются:
+     * если запрошенные значения уже были установлены ранее, вызов является
+     * no-op и не приводит к вызову {@code glBlendColor}.
+     * <p>
+     * <b>Важно:</b> метод не включает смешивание. Если blend выключен, значения
+     * кэшируются и применятся при следующем {@link #setBlend} или
+     * {@link #setDefaultBlend}. В OpenGL константы смешивания используются
+     * только при активном blend-тесте.
+     * <p>
+     * Если выбранные константы уже установлены, вызов — no-op.
+     *
+     * @param red   красный канал константы смешивания.
+     * @param green зелёный канал константы смешивания.
+     * @param blue  синий канал константы смешивания.
+     * @param alpha альфа-канал константы смешивания.
+     *
+     * @see SrcFactor
+     * @see DstFactor
+     * @see #setBlend(SrcFactor, DstFactor, SrcFactor, DstFactor)
+     * @see #setBlend(SrcFactor, DstFactor)
+     * @see #setDefaultBlend
+     */
+    @API(status = API.Status.MAINTAINED, since = "3.1")
+    public void setBlendConstants(float red, float green, float blue, float alpha) {
+        device.getPipelineStateManager().setBlendConstants(red, green, blue, alpha);
+    }
+
+    /**
      * Отключает смешивание.
      * <p>
      * Если blend уже выключен, вызов — no-op. Множители для цвета и альфы не сбрасываются:

@@ -65,6 +65,11 @@ public class UncachedPipelineStateManager implements PipelineStateManager {
     }
 
     @Override
+    public void setBlendConstants(float red, float green, float blue, float alpha) {
+        GL14.glBlendColor(red, green, blue, alpha);
+    }
+
+    @Override
     public void setScissor(boolean scissor) {
         if (scissor)
             GL11.glEnable(GL11.GL_SCISSOR_TEST);

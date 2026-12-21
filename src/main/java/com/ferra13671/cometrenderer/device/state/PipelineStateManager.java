@@ -35,6 +35,9 @@ public interface PipelineStateManager {
     @API(status = API.Status.INTERNAL, since = "3.1")
     void setBlendEquation(BlendEquation color, BlendEquation alpha);
 
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void setBlendConstants(float red, float green, float blue, float alpha);
+
     void setScissor(boolean scissor);
 
     void scissorBox(int x, int y, int width, int height);

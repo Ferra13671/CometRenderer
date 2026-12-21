@@ -37,6 +37,7 @@ public class PipelineStateManagerImpl implements PipelineStateManager {
     DstFactor dstAlpha = DstFactor.ZERO;
     BlendEquation colorEquation = BlendEquation.ADD;
     BlendEquation alphaEquation = BlendEquation.ADD;
+    final float[] blendConstantColor = {0f, 0f, 0f, 0f};
 
     final int[] scissorBox = {-1, -1, -1, -1};
     final int[] viewport = {-1, -1, -1, -1};
@@ -154,6 +155,23 @@ public class PipelineStateManagerImpl implements PipelineStateManager {
 
             this.colorEquation = color;
             this.alphaEquation = alpha;
+        }
+    }
+
+    @Override
+    public void setBlendConstants(float red, float green, float blue, float alpha) {
+        if (
+                this.blendConstantColor[0] != red ||
+                this.blendConstantColor[1] != green ||
+                this.blendConstantColor[2] != blue ||
+                this.blendConstantColor[3] != alpha
+        ) {
+            GL14.glBlendColor(red, green, blue, alpha);
+
+            this.blendConstantColor[0] = red;
+            this.blendConstantColor[1] = green;
+            this.blendConstantColor[2] = blue;
+            this.blendConstantColor[3] = alpha;
         }
     }
 
