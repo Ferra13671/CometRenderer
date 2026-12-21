@@ -202,7 +202,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
     public final <T> MeshBuilder attribute(String name, VertexAttributeType<T> attributeType, T... values) {
         long pointer = beginAttribute(this.vertexFormat.getAttribute(name));
         if (pointer != -1L)
-            attributeType.uploadConsumer().accept(pointer, values);
+            attributeType.uploadFunction().upload(pointer, values);
 
         return this;
     }

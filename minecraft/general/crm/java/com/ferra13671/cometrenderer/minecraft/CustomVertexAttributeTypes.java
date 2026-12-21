@@ -16,7 +16,7 @@ public class CustomVertexAttributeTypes {
             .primitivesCount(4)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_FLOAT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             float[] color = data[i].getColor();

@@ -10,7 +10,6 @@ import com.ferra13671.cometrenderer.vertex.format.VertexFormat;
 
 import java.awt.*;
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
@@ -25,7 +24,7 @@ import java.util.function.Function;
  *                               и вышло бы так, что mat3 тип разделялся на 4x4x1).
  * @param glId айди типа данных в OpenGL.
  * @param clazz класс типа данных.
- * @param uploadConsumer метод, загружающий тип данных по указанному адресу.
+ * @param uploadFunction метод, загружающий тип данных по указанному адресу.
  * @param <T> тип данных.
  *
  * @see VertexAttribute
@@ -33,15 +32,14 @@ import java.util.function.Function;
  */
 @API(status = API.Status.MAINTAINED, since = "1.4")
 @Builder
-//TODO Remove long boxing
-public record VertexAttributeType<T>(String name, int offset, int primitivesCount, int primitivesPerAttribute, int glId, Class<T> clazz, BiConsumer<Long, T[]> uploadConsumer) {
+public record VertexAttributeType<T>(String name, int offset, int primitivesCount, int primitivesPerAttribute, int glId, Class<T> clazz, AttributeUploadFunction<T> uploadFunction) {
     public static final VertexAttributeType<Float> FLOAT = builder(Float.class)
             .name("Float")
             .offset(4)
             .primitivesCount(1)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_FLOAT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++)
                             MemoryUtil.memPutFloat(pointer + (4L * i), data[i]);
@@ -58,7 +56,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(1)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_INT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++)
                             MemoryUtil.memPutInt(pointer + (4L * i), data[i]);
@@ -75,7 +73,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(1)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_SHORT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++)
                             MemoryUtil.memPutShort(pointer + (2L * i), data[i]);
@@ -92,7 +90,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(1)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_BYTE)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++)
                             MemoryUtil.memPutByte(pointer + i, data[i]);
@@ -109,7 +107,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(1)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_UNSIGNED_INT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++)
                             MemoryUtil.memPutInt(pointer + (4L * i), data[i]);
@@ -126,7 +124,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(1)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_UNSIGNED_SHORT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++)
                             MemoryUtil.memPutShort(pointer + (2L * i), data[i]);
@@ -143,7 +141,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(1)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_UNSIGNED_BYTE)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++)
                             MemoryUtil.memPutByte(pointer + i, data[i]);
@@ -160,7 +158,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(2)
             .primitivesPerAttribute(2)
             .glId(GL11.GL_INT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (8L * i);
@@ -177,7 +175,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(2)
             .primitivesPerAttribute(2)
             .glId(GL11.GL_UNSIGNED_INT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (8L * i);
@@ -194,7 +192,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(2)
             .primitivesPerAttribute(2)
             .glId(GL11.GL_FLOAT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (8L * i);
@@ -211,7 +209,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(3)
             .primitivesPerAttribute(3)
             .glId(GL11.GL_INT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (12L * i);
@@ -229,7 +227,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(3)
             .primitivesPerAttribute(3)
             .glId(GL11.GL_UNSIGNED_INT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (12L * i);
@@ -247,7 +245,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(3)
             .primitivesPerAttribute(3)
             .glId(GL11.GL_FLOAT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (12L * i);
@@ -265,7 +263,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(4)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_INT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (16L * i);
@@ -284,7 +282,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(4)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_UNSIGNED_INT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (16L * i);
@@ -303,7 +301,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(4)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_FLOAT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (16L * i);
@@ -323,7 +321,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(9)
             .primitivesPerAttribute(3)
             .glId(GL11.GL_FLOAT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (36L * i);
@@ -348,7 +346,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(16)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_FLOAT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (64L * i);
@@ -379,7 +377,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(4)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_FLOAT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (16L * i);
@@ -398,7 +396,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
             .primitivesCount(4)
             .primitivesPerAttribute(4)
             .glId(GL11.GL_INT)
-            .uploadConsumer(
+            .uploadFunction(
                     (pointer, data) -> {
                         for (int i = 0; i < data.length; i++) {
                             long p = pointer + (16L * i);
@@ -435,7 +433,7 @@ public record VertexAttributeType<T>(String name, int offset, int primitivesCoun
                 .primitivesCount(this.primitivesCount)
                 .primitivesPerAttribute(this.primitivesPerAttribute)
                 .glId(this.glId)
-                .uploadConsumer(this.uploadConsumer);
+                .uploadFunction(this.uploadFunction);
     }
 
     public static <T> VertexAttributeTypeBuilder<T> builder(Class<T> clazz) {
