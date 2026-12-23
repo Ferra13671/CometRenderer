@@ -288,7 +288,7 @@ public class CometRenderer {
         registry.setImmutable(CometTags.MESA_VERSION, Mesa3DVersion.fromString(version, vendor));
 
         if (!GLCapabilities.supportsVersion(config.getMinimumOpenGLVersion()))
-            throw Exceptions.unsupportedOpenGLVersion(registry.get(CometTags.GL_VERSION).orElseThrow(), GLVersion.GL33);
+            throw Exceptions.unsupportedOpenGLVersion(registry.get(CometTags.GL_VERSION).orElseThrow(), config.getMinimumOpenGLVersion());
 
         registry.setImmutable(CometTags.MAX_VERTEX_ATTRIBUTES, GL11.glGetInteger(GL20.GL_MAX_VERTEX_ATTRIBS));
 
