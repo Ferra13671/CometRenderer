@@ -57,6 +57,9 @@ public class GpuBuffer implements Bindable, AutoCloseable {
 
     @Override
     public void bind() {
+        if (this.closed)
+            throw new IllegalStateException("GpuBuffer is closed.");
+
         CometRenderer.getDevice().getPipelineStateManager().bindBuffer(this.target, this.id);
     }
 
