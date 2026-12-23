@@ -125,7 +125,7 @@ public class GLGif implements GLTex {
 
     @Override
     public void bind() {
-        assertClose();
+        assertClosed();
 
         CometRenderer.getDevice().getPipelineStateManager().bindTexture(getId());
     }
@@ -137,7 +137,7 @@ public class GLGif implements GLTex {
 
     @Override
     public void setFiltering(TextureFiltering textureFiltering) {
-        assertClose();
+        assertClosed();
 
         for (GLGifFrame frame : this.frames)
             frame.texture().setFiltering(textureFiltering);
@@ -150,7 +150,7 @@ public class GLGif implements GLTex {
 
     @Override
     public void setWrapping(TextureWrapping textureWrapping) {
-        assertClose();
+        assertClosed();
 
         for (GLGifFrame frame : this.frames)
             frame.texture().setWrapping(textureWrapping);
@@ -173,13 +173,13 @@ public class GLGif implements GLTex {
 
     @Override
     public int getId() {
-        assertClose();
+        assertClosed();
 
         updateFrame();
         return this.currentFrame.texture().getId();
     }
 
-    private void assertClose() {
+    private void assertClosed() {
         if (this.closed)
             throw new IllegalStateException(String.format("Gif[%s] is closed.", getName()));
     }

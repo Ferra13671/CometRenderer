@@ -63,13 +63,13 @@ public class GLProgramBuilder extends Builder<GLProgram> {
     @API(status = API.Status.MAINTAINED, since = "3.0")
     public GLProgramBuilder shader(GLShader shader) {
         Map<ShaderType, GLShader> compiledShaders = this.registry.get(CometTags.COMPILED_SHADERS).orElseThrow();
-        ShaderType shaderType = shader.shaderType();
+        ShaderType shaderType = shader.getShaderType();
 
-        String containsShaderName = compiledShaders.containsKey(shaderType) ? compiledShaders.get(shaderType).name() : null;
+        String containsShaderName = compiledShaders.containsKey(shaderType) ? compiledShaders.get(shaderType).getName() : null;
         if (containsShaderName != null)
-            Warnings.onDoubleShaderAddition(shader.name(), shaderType, containsShaderName);
+            Warnings.onDoubleShaderAddition(shader.getName(), shaderType, containsShaderName);
 
-        compiledShaders.put(shader.shaderType(), shader);
+        compiledShaders.put(shader.getShaderType(), shader);
         return this;
     }
 

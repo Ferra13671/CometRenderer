@@ -5,6 +5,7 @@ import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.glsl.compiler.CometCompiler;
 import com.ferra13671.cometrenderer.glsl.GLProgram;
 import com.ferra13671.cometrenderer.utils.tag.Registry;
+import lombok.Getter;
 import org.apiguardian.api.API;
 
 import java.io.Closeable;
@@ -18,12 +19,37 @@ import java.io.Closeable;
  * @see CometCompiler
  */
 @API(status = API.Status.MAINTAINED, since = "2.7")
-public record GLShader(String name, int id, ShaderType shaderType, Registry registry) implements Closeable {
+@Getter
+public final class GLShader implements Closeable {
+    private final String name;
+    private final int id;
+    private final ShaderType shaderType;
+    private final Registry registry;
+
+    private boolean closed = false;
+
+    public GLShader(String name, int id, ShaderType shaderType, Registry registry) {
+        this.name = name;
+        this.id = id;
+        this.shaderType = shaderType;
+        this.registry = registry;
+    }
+
+    public int getId() {
+        if (this.closed)
+            throw new IllegalStateException(String.format("Shader[%s] is closed.", this.name));
+
+        return id;
+    }
 
     @API(status = API.Status.MAINTAINED, since = "3.0")
     @Override
     public void close() {
-        CometRenderer.getDevice().deleteShader(id());
+        if (!this.closed) {
+            this.closed = true;
+
+            CometRenderer.getDevice().deleteShader(this.id);
+        }
     }
 
     @API(status = API.Status.DEPRECATED, since = "3.1")

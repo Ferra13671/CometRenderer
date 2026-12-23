@@ -77,7 +77,7 @@ public class TextureAtlas implements GLTex {
 
     @Override
     public void bind() {
-        assertClose();
+        assertClosed();
 
         this.texture.bind();
     }
@@ -89,7 +89,7 @@ public class TextureAtlas implements GLTex {
 
     @Override
     public void setFiltering(TextureFiltering textureFiltering) {
-        assertClose();
+        assertClosed();
 
         this.texture.setFiltering(textureFiltering);
     }
@@ -101,7 +101,7 @@ public class TextureAtlas implements GLTex {
 
     @Override
     public void setWrapping(TextureWrapping textureWrapping) {
-        assertClose();
+        assertClosed();
 
         this.texture.setWrapping(textureWrapping);
     }
@@ -123,12 +123,12 @@ public class TextureAtlas implements GLTex {
 
     @Override
     public int getId() {
-        assertClose();
+        assertClosed();
 
         return this.texture.getId();
     }
 
-    private void assertClose() {
+    private void assertClosed() {
         if (this.closed)
             throw new IllegalStateException(String.format("Atlas[%s] is closed.", getName()));
     }

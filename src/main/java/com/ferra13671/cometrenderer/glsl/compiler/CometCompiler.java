@@ -55,10 +55,10 @@ public class CometCompiler {
         Map<String, UniformType<?>> uniforms = new LinkedHashMap<>();
 
         compiledShaders.forEach((type, shader) -> {
-            if (shader.registry().contains(CometTags.UNIFORMS))
-                uniforms.putAll(shader.registry().get(CometTags.UNIFORMS).orElseThrow());
+            if (shader.getRegistry().contains(CometTags.UNIFORMS))
+                uniforms.putAll(shader.getRegistry().get(CometTags.UNIFORMS).orElseThrow());
 
-            GL20.glAttachShader(programId, shader.id());
+            GL20.glAttachShader(programId, shader.getId());
         });
 
         uniforms.putAll(registry.get(CometTags.UNIFORMS).orElseThrow());

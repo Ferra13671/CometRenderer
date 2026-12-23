@@ -70,7 +70,7 @@ public class GLTexture implements GLTex {
      * Создаёт копию текущей текстуры и "обрезает" её.
      */
     public GLTexture cutTexture(float u1, float v1, float u2, float v2) {
-        assertClose();
+        assertClosed();
 
         int cutWidth = (int) ((u2 - u1) * this.width);
         int cutHeight = (int) ((v2 - v1) * this.height);
@@ -119,7 +119,7 @@ public class GLTexture implements GLTex {
      * Рисует необходимую текстуру в текущую.
      */
     public GLTexture drawImage(GLTexture texture, int x, int y) {
-        assertClose();
+        assertClosed();
 
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(texture.getWidth() * texture.getHeight() * texture.getColorMode().pixelSize());
 
@@ -161,21 +161,21 @@ public class GLTexture implements GLTex {
 
     @Override
     public int getId() {
-        assertClose();
+        assertClosed();
 
         return id;
     }
 
     @Override
     public void bind() {
-        assertClose();
+        assertClosed();
 
         CometRenderer.getDevice().getPipelineStateManager().bindTexture(this.getId());
     }
 
     @Override
     public void setFiltering(TextureFiltering filtering) {
-        assertClose();
+        assertClosed();
 
         DirectStateManager dsm = CometRenderer.getDevice().getDirectStateManager();
 
@@ -192,7 +192,7 @@ public class GLTexture implements GLTex {
 
     @Override
     public void setWrapping(TextureWrapping wrapping) {
-        assertClose();
+        assertClosed();
 
         DirectStateManager dsm = CometRenderer.getDevice().getDirectStateManager();
 
@@ -207,7 +207,7 @@ public class GLTexture implements GLTex {
         this.wrapping = wrapping;
     }
 
-    private void assertClose() {
+    private void assertClosed() {
         if (this.closed)
             throw new IllegalStateException(String.format("Texture[%s] is closed.", getName()));
     }
