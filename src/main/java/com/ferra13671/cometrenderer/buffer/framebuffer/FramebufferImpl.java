@@ -50,6 +50,8 @@ public class FramebufferImpl implements Framebuffer {
             throw Exceptions.unsupportedFramebufferConfiguration(this.name, "framebuffer must have a width and height > 0");
         if (!isUseColor() && !isUseDepth())
             throw Exceptions.unsupportedFramebufferConfiguration(this.name, "framebuffer must have at least a color or depth texture");
+        if (isUseStencil() && !isUseDepth())
+            throw Exceptions.unsupportedFramebufferConfiguration(this.name, "framebuffer must use a depth buffer when a stencil buffer is used");
 
         this.id = CometRenderer.getDevice().createFramebuffer();
 
@@ -75,7 +77,7 @@ public class FramebufferImpl implements Framebuffer {
                             .build()
             );
 
-        if (isUseDepth() || isUseStencil())
+        if (isUseDepth())
             setDepthAndStencilTexture(
                     GLTexture.builder()
                             .name(this.name + "[Depth/Stencil]")
@@ -103,7 +105,7 @@ public class FramebufferImpl implements Framebuffer {
     public void setDepthAndStencilTexture(GLTexture depthAndStencilTexture) {
         assertClosed();
 
-        if (isUseDepth() || isUseStencil()) {
+        if (isUseDepth()) {
             this.depthAndStencilTexture = depthAndStencilTexture;
             this.mainTexture = isUseColor() ? this.colorTexture : this.depthAndStencilTexture;
 
