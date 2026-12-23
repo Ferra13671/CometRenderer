@@ -19,7 +19,6 @@ import static org.lwjgl.stb.STBImage.nstbi_image_free;
 
 @API(status = API.Status.EXPERIMENTAL, since = "3.0")
 @Getter
-//TODO assert close
 public class GLTexture implements GLTex {
     protected int id;
 
@@ -30,6 +29,8 @@ public class GLTexture implements GLTex {
     protected TextureFiltering filtering = null;
     protected TextureWrapping wrapping = null;
     protected ColorMode colorMode;
+
+    protected boolean closed = false;
 
     GLTexture(String name, ColorMode colorMode, GLTextureInfo glTextureInfo) {
         this.name = name;
@@ -67,6 +68,8 @@ public class GLTexture implements GLTex {
      * Создаёт копию текущей текстуры и "обрезает" её.
      */
     public GLTexture cutTexture(float u1, float v1, float u2, float v2) {
+        assertClose();
+
         int cutWidth = (int) ((u2 - u1) * this.width);
         int cutHeight = (int) ((v2 - v1) * this.height);
 
@@ -107,6 +110,8 @@ public class GLTexture implements GLTex {
      * Рисует необходимую текстуру в текущую.
      */
     public GLTexture drawImage(GLTexture texture, int x, int y) {
+        assertClose();
+
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(texture.getWidth() * texture.getHeight() * texture.getColorMode().pixelSize());
 
         GLDevice device = CometRenderer.getDevice();
@@ -146,17 +151,23 @@ public class GLTexture implements GLTex {
     }
 
     @Override
-    public void close() {
-        CometRenderer.getDevice().deleteTexture(this.getId());
+    public int getId() {
+        assertClose();
+
+        return id;
     }
 
     @Override
     public void bind() {
+        assertClose();
+
         CometRenderer.getDevice().getPipelineStateManager().bindTexture(this.getId());
     }
 
     @Override
     public void setFiltering(TextureFiltering filtering) {
+        assertClose();
+
         DirectStateManager dsm = CometRenderer.getDevice().getDirectStateManager();
 
         if (filtering != null) {
@@ -172,6 +183,8 @@ public class GLTexture implements GLTex {
 
     @Override
     public void setWrapping(TextureWrapping wrapping) {
+        assertClose();
+
         DirectStateManager dsm = CometRenderer.getDevice().getDirectStateManager();
 
         if (wrapping != null) {
@@ -183,6 +196,18 @@ public class GLTexture implements GLTex {
         }
 
         this.wrapping = wrapping;
+    }
+
+    private void assertClose() {
+        if (this.closed)
+            throw new IllegalStateException(String.format("Texture[%s] is closed.", getName()));
+    }
+
+    @Override
+    public void close() {
+        if (!this.closed)
+            CometRenderer.getDevice().deleteTexture(this.getId());
+        this.closed = true;
     }
 
     public static <T> GLTextureBuilder<T> builder(TextureLoader<T> loader) {
