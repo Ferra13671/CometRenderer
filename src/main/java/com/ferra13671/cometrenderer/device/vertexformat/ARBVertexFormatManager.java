@@ -4,8 +4,8 @@ import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.CometTags;
 import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.buffer.BufferTarget;
+import com.ferra13671.cometrenderer.device.GLDevice;
 import com.ferra13671.cometrenderer.device.directstate.DirectStateManager;
-import com.ferra13671.cometrenderer.utils.GLCapabilities;
 import com.ferra13671.cometrenderer.utils.MathUtils;
 import com.ferra13671.cometrenderer.utils.Mesa3DVersion;
 import com.ferra13671.cometrenderer.buffer.GpuBuffer;
@@ -34,16 +34,15 @@ public class ARBVertexFormatManager implements VertexFormatManager {
         if (vertexBuffer.getTarget() != BufferTarget.ARRAY_BUFFER)
             throw Exceptions.wrongBufferTarget(vertexBuffer.getTarget().glId, BufferTarget.ARRAY_BUFFER.glId);
 
-        VertexFormatBuffer vertexFormatBuffer = vertexFormat.getOrCreateBuffer(() -> createVertexFormatBuffer(vertexFormat));
+        VertexFormatBuffer buffer = vertexFormat.getOrCreateBuffer(() -> createVertexFormatBuffer(vertexFormat));
 
-        CometRenderer.getDevice().getPipelineStateManager().bindVAO(vertexFormatBuffer.getGlId());
-        if (vertexFormatBuffer.getBuffer() != vertexBuffer) {
-            if (this.applyMesaWorkaround && vertexFormatBuffer.getBuffer() != null && vertexFormatBuffer.getBuffer().getId() == vertexBuffer.getId()) {
+        CometRenderer.getDevice().getPipelineStateManager().bindVAO(buffer.getGlId());
+        if (buffer.getBuffer() != vertexBuffer) {
+            if (this.applyMesaWorkaround && buffer.getBuffer() != null && buffer.getBuffer().getId() == vertexBuffer.getId())
                 ARBVertexAttribBinding.glBindVertexBuffer(0, 0, 0L, 0);
-            }
 
             ARBVertexAttribBinding.glBindVertexBuffer(0, vertexBuffer.getId(), 0L, vertexFormat.getVertexSize());
-            vertexFormatBuffer.setBuffer(vertexBuffer);
+            buffer.setBuffer(vertexBuffer);
         }
     }
 
@@ -71,14 +70,16 @@ public class ARBVertexFormatManager implements VertexFormatManager {
     }
 
     private InstancedVertexFormatBuffer createInstancedVertexFormatBuffer(InstancedVertexFormat instancedVertexFormat) {
-        int vaoId = CometRenderer.getDevice().createVertexArray();
-        if (!GLCapabilities.supportsDirectStateAccess())
-            CometRenderer.getDevice().getPipelineStateManager().bindVAO(vaoId);
+        GLDevice device = CometRenderer.getDevice();
+        DirectStateManager dsm = device.getDirectStateManager();
+
+        int vaoId = device.createVertexArray();
+        if (!dsm.isDirectStateAccess())
+            device.getPipelineStateManager().bindVAO(vaoId);
 
         int perVertexLocations = setupAttributes(vaoId, 0, instancedVertexFormat.getPerVertexFormat(), 0);
         setupAttributes(vaoId, 1, instancedVertexFormat.getPerInstanceFormat(), perVertexLocations);
 
-        DirectStateManager dsm = CometRenderer.getDevice().getDirectStateManager();
         dsm.vertexBindingDivisor(vaoId, 0, 0);
         dsm.vertexBindingDivisor(vaoId, 1, 1);
 
@@ -86,9 +87,11 @@ public class ARBVertexFormatManager implements VertexFormatManager {
     }
 
     private VertexFormatBuffer createVertexFormatBuffer(VertexFormat vertexFormat) {
-        int vaoId = CometRenderer.getDevice().createVertexArray();
-        if (!GLCapabilities.supportsDirectStateAccess())
-            CometRenderer.getDevice().getPipelineStateManager().bindVAO(vaoId);
+        GLDevice device = CometRenderer.getDevice();
+
+        int vaoId = device.createVertexArray();
+        if (!device.getDirectStateManager().isDirectStateAccess())
+            device.getPipelineStateManager().bindVAO(vaoId);
 
         setupAttributes(vaoId, 0, vertexFormat, 0);
 
@@ -96,6 +99,8 @@ public class ARBVertexFormatManager implements VertexFormatManager {
     }
 
     private int setupAttributes(int vaoId, int binding, VertexFormat format, int startAttribute) {
+        DirectStateManager dsm = CometRenderer.getDevice().getDirectStateManager();
+
         VertexAttribute[] attributes = format.getVertexAttributes();
 
         int attributeLocation = startAttribute;
@@ -106,19 +111,19 @@ public class ARBVertexFormatManager implements VertexFormatManager {
                 int counts = MathUtils.clamp(attribute.getTypeCount() - i, 1, primitivesPerAttribute);
                 int offset = attribute.getOffset() + (i * attribute.getType().offset());
 
-                CometRenderer.getDevice().getDirectStateManager().enableVertexAttributeArray(vaoId, attributeLocation);
+                dsm.enableVertexAttributeArray(vaoId, attributeLocation);
 
                 if (attribute.getType().glId() == GL11.GL_FLOAT) {
-                    CometRenderer.getDevice().getDirectStateManager().vertexAttributeFormat(
+                    dsm.vertexAttributeFormat(
                             vaoId, attributeLocation, counts, attribute.getType().glId(), false, offset
                     );
                 } else {
-                    CometRenderer.getDevice().getDirectStateManager().vertexAttributeIntFormat(
+                    dsm.vertexAttributeIntFormat(
                             vaoId, attributeLocation, counts, attribute.getType().glId(), offset
                     );
                 }
 
-                CometRenderer.getDevice().getDirectStateManager().vertexAttributeBinding(vaoId, attributeLocation, binding);
+                dsm.vertexAttributeBinding(vaoId, attributeLocation, binding);
 
                 attributeLocation++;
             }

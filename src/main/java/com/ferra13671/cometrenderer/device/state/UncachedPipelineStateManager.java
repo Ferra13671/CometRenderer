@@ -182,7 +182,36 @@ public class UncachedPipelineStateManager implements PipelineStateManager {
 
     @Override
     public void bindSampler(int unit, int samplerId) {
-        ensureTextureUnit(unit);
         GL33.glBindSampler(unit, samplerId);
+    }
+
+    @Override
+    public void onProgramDeleted(int programId) {
+
+    }
+
+    @Override
+    public void onBufferDeleted(int bufferId) {
+
+    }
+
+    @Override
+    public void onTextureDeleted(int textureId) {
+
+    }
+
+    @Override
+    public void onSamplerDeleted(int samplerId) {
+
+    }
+
+    @Override
+    public void onVertexArrayDeleted(int vaoId) {
+
+    }
+
+    @Override
+    public void onFramebufferDeleted(int framebufferId) {
+
     }
 }

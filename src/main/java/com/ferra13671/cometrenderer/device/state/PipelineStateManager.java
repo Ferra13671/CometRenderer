@@ -78,4 +78,22 @@ public interface PipelineStateManager {
     void bindTexture(int unit, int textureId);
 
     void bindSampler(int unit, int samplerId);
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void onProgramDeleted(int programId);
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void onBufferDeleted(int bufferId);
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void onTextureDeleted(int textureId);
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void onSamplerDeleted(int samplerId);
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void onVertexArrayDeleted(int vaoId);
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void onFramebufferDeleted(int framebufferId);
 }

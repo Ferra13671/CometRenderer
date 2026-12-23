@@ -63,4 +63,6 @@ public interface DirectStateManager {
     void textureParameterInt(GLTex texture, int paramId, int value);
 
     void textureParameterFloat(GLTex texture, int paramId, float value);
+
+    boolean isDirectStateAccess();
 }

@@ -38,6 +38,11 @@ public class ARBDirectStateManager implements DirectStateManager {
     }
 
     @Override
+    public void attachFramebufferTexture(Framebuffer framebuffer, int attachment, GLTex texture) {
+        ARBDirectStateAccess.glNamedFramebufferTexture(framebuffer.getId(), attachment, texture == null ? 0 : texture.getId(), 0);
+    }
+
+    @Override
     public void blitFramebuffer(Framebuffer srcFramebuffer, Framebuffer dstFramebuffer, int srcX, int srcY, int srcWidth, int srcHeight, int dstX, int dstY, int dstWidth, int dstHeight, int mask, int filter) {
         blitFramebuffer(
                 srcFramebuffer == null ? 0 : srcFramebuffer.getId(),
@@ -46,11 +51,6 @@ public class ARBDirectStateManager implements DirectStateManager {
                 dstX, dstY, dstWidth, dstHeight,
                 mask, filter
         );
-    }
-
-    @Override
-    public void attachFramebufferTexture(Framebuffer framebuffer, int attachment, GLTex texture) {
-        ARBDirectStateAccess.glNamedFramebufferTexture(framebuffer.getId(), attachment, texture == null ? 0 : texture.getId(), 0);
     }
 
     @Override
@@ -140,5 +140,10 @@ public class ARBDirectStateManager implements DirectStateManager {
     @Override
     public void textureParameterFloat(GLTex texture, int paramId, float value) {
         ARBDirectStateAccess.glTextureParameterf(texture.getId(), paramId, value);
+    }
+
+    @Override
+    public boolean isDirectStateAccess() {
+        return true;
     }
 }

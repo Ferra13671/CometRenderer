@@ -73,6 +73,7 @@ public class GLDevice {
     public void deleteProgram(int id) {
         GL20.glDeleteProgram(id);
         this.resourceTracker.unregisterProgram(id);
+        this.pipelineStateManager.onProgramDeleted(id);
     }
 
     public int createShader(ShaderType shaderType) {
@@ -97,6 +98,7 @@ public class GLDevice {
     public void deleteTexture(int id) {
         GL11.glDeleteTextures(id);
         this.resourceTracker.unregisterTexture(id);
+        this.pipelineStateManager.onTextureDeleted(id);
     }
 
     public int createFramebuffer() {
@@ -109,6 +111,7 @@ public class GLDevice {
     public void deleteFramebuffer(int id) {
         GL30.glDeleteFramebuffers(id);
         this.resourceTracker.unregisterFramebuffer(id);
+        this.pipelineStateManager.onFramebufferDeleted(id);
     }
 
     public int createSampler() {
@@ -121,6 +124,7 @@ public class GLDevice {
     public void deleteSampler(int id) {
         GL33.glDeleteSamplers(id);
         this.resourceTracker.unregisterSampler(id);
+        this.pipelineStateManager.onSamplerDeleted(id);
     }
 
     public int createVertexArray() {
@@ -133,6 +137,7 @@ public class GLDevice {
     public void deleteVertexArray(int id) {
         GL30.glDeleteVertexArrays(id);
         this.resourceTracker.unregisterVertexArray(id);
+        this.pipelineStateManager.onVertexArrayDeleted(id);
     }
 
     public int createBuffer() {
@@ -141,6 +146,7 @@ public class GLDevice {
 
     public void deleteBuffer(int id) {
         GL15.glDeleteBuffers(id);
+        this.pipelineStateManager.onBufferDeleted(id);
     }
 
     public int getProgramsCount() {

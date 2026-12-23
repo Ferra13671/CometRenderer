@@ -4,6 +4,7 @@ import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.Exceptions;
 import com.ferra13671.cometrenderer.buffer.BufferTarget;
 import com.ferra13671.cometrenderer.buffer.GpuBuffer;
+import com.ferra13671.cometrenderer.device.GLDevice;
 import com.ferra13671.cometrenderer.utils.MathUtils;
 import com.ferra13671.cometrenderer.vertex.attribute.VertexAttribute;
 import com.ferra13671.cometrenderer.vertex.format.VertexFormat;
@@ -21,10 +22,12 @@ public class DefaultVertexFormatManager implements VertexFormatManager {
         if (vertexBuffer.getTarget() != BufferTarget.ARRAY_BUFFER)
             throw Exceptions.wrongBufferTarget(vertexBuffer.getTarget().glId, BufferTarget.ARRAY_BUFFER.glId);
 
-        VertexFormatBuffer vfb = vertexFormat.getOrCreateBuffer(
-                () -> new VertexFormatBuffer(CometRenderer.getDevice().createVertexArray()));
+        GLDevice device = CometRenderer.getDevice();
 
-        CometRenderer.getDevice().getPipelineStateManager().bindVAO(vfb.getGlId());
+        VertexFormatBuffer vfb = vertexFormat.getOrCreateBuffer(
+                () -> new VertexFormatBuffer(device.createVertexArray()));
+
+        device.getPipelineStateManager().bindVAO(vfb.getGlId());
         if (vfb.getBuffer() != vertexBuffer) {
             boolean firstSetup = vfb.getBuffer() == null;
             vertexBuffer.bind();
@@ -46,10 +49,12 @@ public class DefaultVertexFormatManager implements VertexFormatManager {
         if (instanceBuffer.getTarget() != BufferTarget.ARRAY_BUFFER)
             throw Exceptions.wrongBufferTarget(instanceBuffer.getTarget().glId, BufferTarget.ARRAY_BUFFER.glId);
 
-        InstancedVertexFormatBuffer buf = instancedVertexFormat.getOrCreateBuffer(
-                () -> new InstancedVertexFormatBuffer(CometRenderer.getDevice().createVertexArray()));
+        GLDevice device = CometRenderer.getDevice();
 
-        CometRenderer.getDevice().getPipelineStateManager().bindVAO(buf.getGlId());
+        InstancedVertexFormatBuffer buf = instancedVertexFormat.getOrCreateBuffer(
+                () -> new InstancedVertexFormatBuffer(device.createVertexArray()));
+
+        device.getPipelineStateManager().bindVAO(buf.getGlId());
 
         if (buf.getBuffer() != vertexBuffer || buf.getInstanceBuffer() != instanceBuffer) {
             setupInstancedAttributes(

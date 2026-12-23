@@ -3,6 +3,7 @@ package com.ferra13671.cometrenderer.device.directstate;
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.buffer.GpuBuffer;
 import com.ferra13671.cometrenderer.buffer.framebuffer.Framebuffer;
+import com.ferra13671.cometrenderer.device.state.PipelineStateManager;
 import com.ferra13671.cometrenderer.texture.ColorMode;
 import com.ferra13671.cometrenderer.texture.GLTex;
 import org.lwjgl.opengl.*;
@@ -34,19 +35,23 @@ public class DefaultDirectStateManager implements DirectStateManager {
     @Override
     public int createSampler() {
         int sampler = GL33.glGenSamplers();
-        CometRenderer.getDevice().getPipelineStateManager().ensureTextureUnit(0);
-        int prevSampler = GL11.glGetInteger(GL33.GL_SAMPLER_BINDING);
+        int prevSampler = GL33.glGetIntegeri(GL33.GL_SAMPLER_BINDING, 0);
 
-        GL33.glBindSampler(0, sampler);
-        GL33.glBindSampler(0, prevSampler);
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+
+        psm.bindSampler(0, sampler);
+        psm.bindSampler(0, prevSampler);
 
         return sampler;
     }
 
     @Override
     public void attachFramebufferTexture(Framebuffer framebuffer, int attachment, GLTex texture) {
+        int prevFramebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER);
+
         framebuffer.bind(false);
         GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, attachment, GL11.GL_TEXTURE_2D, texture == null ? 0 : texture.getId(), 0);
+        CometRenderer.getDevice().getPipelineStateManager().setFramebuffer(prevFramebuffer);
     }
 
     @Override
@@ -158,5 +163,10 @@ public class DefaultDirectStateManager implements DirectStateManager {
     public void textureParameterFloat(GLTex texture, int paramId, float value) {
         texture.bind();
         GL11.glTexParameterf(GL11.GL_TEXTURE_2D, paramId, value);
+    }
+
+    @Override
+    public boolean isDirectStateAccess() {
+        return false;
     }
 }
