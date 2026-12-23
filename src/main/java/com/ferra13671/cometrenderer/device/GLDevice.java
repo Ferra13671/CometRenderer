@@ -28,11 +28,11 @@ import static org.lwjgl.opengl.GL11.GL_STENCIL_BUFFER_BIT;
 @API(status = API.Status.INTERNAL, since = "3.0")
 public class GLDevice {
     @Getter
-    private final DirectStateManager directStateManager;
+    private DirectStateManager directStateManager;
     @Getter
-    private final VertexFormatManager vertexFormatManager;
+    private VertexFormatManager vertexFormatManager;
     @Getter
-    private final MeshBufferManager meshBufferManager;
+    private MeshBufferManager meshBufferManager;
 
     private final ResourceTracker resourceTracker;
 
@@ -71,6 +71,9 @@ public class GLDevice {
     }
 
     public void deleteProgram(int id) {
+        if (this.currentProgram != null && (this.currentProgram.isClosed() || this.currentProgram.getId() == id))
+            this.currentProgram = null;
+
         GL20.glDeleteProgram(id);
         this.resourceTracker.unregisterProgram(id);
         this.pipelineStateManager.onProgramDeleted(id);
