@@ -28,12 +28,11 @@ import java.util.function.Consumer;
  */
 @API(status = API.Status.MAINTAINED, since = "1.1")
 @RequiredArgsConstructor
-public class GLProgram implements Program {
+public final class GLProgram implements Program {
     /** Имя программы. **/
     @Getter
     private final String name;
     /** Айди программы в OpenGL. **/
-    @Getter
     private final int id;
     /** Фрагменты программы, добавленные в программу. **/
     @API(status = API.Status.DEPRECATED, since = "3.1")
@@ -48,12 +47,14 @@ public class GLProgram implements Program {
     /** Список униформ, которые были обновлены. Данный список нужен для того, что бы повторно загружать в GPU только те униформы, которые были обновлены. **/
     private final List<GLUniform> updatedUniforms = new ArrayList<>();
 
-    @Override
-    public void close() {
-        CometRenderer.getDevice().deleteProgram(getId());
+    @Getter
+    private boolean closed = false;
 
-        this.uniformsByName.clear();
-        this.samplers.clear();
+    @Override
+    public int getId() {
+        assertClosed();
+
+        return this.id;
     }
 
     /**
@@ -61,6 +62,8 @@ public class GLProgram implements Program {
      */
     @Override
     public void bind() {
+        assertClosed();
+
         CometRenderer.getDevice().getPipelineStateManager().setProgram(getId());
 
         if (!this.updatedUniforms.isEmpty()) {
@@ -104,8 +107,11 @@ public class GLProgram implements Program {
      * @see GLUniform
      * @see UniformType
      */
+    @API(status = API.Status.STABLE, since = "1.6")
     @Override
     public <T extends GLUniform> T getUniform(String name, UniformType<T> type) {
+        assertClosed();
+
         T uniform = getUniformNullable(name, type);
         if (uniform == null)
             throw Exceptions.noSuchUniform(name, this.name);
@@ -124,8 +130,11 @@ public class GLProgram implements Program {
      * @see GLUniform
      * @see UniformType
      */
+    @API(status = API.Status.STABLE, since = "1.6")
     @Override
     public <T extends GLUniform> T getUniformNullable(String name, UniformType<T> type) {
+        assertClosed();
+
         return (T) this.uniformsByName.get(name);
     }
 
@@ -140,8 +149,11 @@ public class GLProgram implements Program {
      * @see GLUniform
      * @see UniformType
      */
+    @API(status = API.Status.MAINTAINED, since = "1.8.3")
     @Override
     public <T extends GLUniform> void consumeIfUniformPresent(String name, UniformType<T> type, Consumer<T> consumer) {
+        assertClosed();
+
         T uniform = getUniformNullable(name, type);
         if (uniform != null)
             consumer.accept(uniform);
@@ -156,8 +168,11 @@ public class GLProgram implements Program {
      *
      * @see SamplerUniform
      */
+    @API(status = API.Status.MAINTAINED, since = "1.5")
     @Override
     public SamplerUniform getSampler(int samplerId) {
+        assertClosed();
+
         SamplerUniform sampler = getSamplerNullable(samplerId);
         if (sampler == null)
             throw Exceptions.noSuchUniform("Sampler[" + samplerId + "]", this.name);
@@ -173,8 +188,11 @@ public class GLProgram implements Program {
      *
      * @see SamplerUniform
      */
+    @API(status = API.Status.MAINTAINED, since = "1.8.3")
     @Override
     public SamplerUniform getSamplerNullable(int samplerId) {
+        assertClosed();
+
         return samplerId < 0 || samplerId > this.samplers.size() - 1 ? null : this.samplers.get(samplerId);
     }
 
@@ -186,11 +204,30 @@ public class GLProgram implements Program {
      *
      * @see SamplerUniform
      */
+    @API(status = API.Status.MAINTAINED, since = "1.8.3")
     @Override
     public void consumerIfSamplerPresent(int samplerId, Consumer<SamplerUniform> consumer) {
+        assertClosed();
+
         SamplerUniform sampler = getSamplerNullable(samplerId);
         if (sampler != null)
             consumer.accept(sampler);
+    }
+
+    private void assertClosed() {
+        if (this.closed)
+            throw new IllegalStateException(String.format("Program[%s] is closed.", getName()));
+    }
+
+    @Override
+    public void close() {
+        if (!this.closed) {
+            this.closed = true;
+            CometRenderer.getDevice().deleteProgram(this.id);
+
+            this.uniformsByName.clear();
+            this.samplers.clear();
+        }
     }
 
     public static GLProgramBuilder builder(GLProgramSnippet... snippets) {
