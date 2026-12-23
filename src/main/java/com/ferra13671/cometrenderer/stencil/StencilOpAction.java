@@ -11,7 +11,9 @@ public enum StencilOpAction {
     INCR(GL11.GL_INCR),
     INCR_WRAP(GL14.GL_INCR_WRAP),
     DECR(GL11.GL_DECR),
-    DECR_WRAP(GL14.GL_DECR_WRAP);
+    DECR_WRAP(GL14.GL_DECR_WRAP),
+    ZERO(GL11.GL_ZERO),
+    INVERT(GL11.GL_INVERT);
 
     public final int glId;
 }
