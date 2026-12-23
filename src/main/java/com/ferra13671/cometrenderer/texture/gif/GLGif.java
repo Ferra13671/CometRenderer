@@ -24,7 +24,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 @API(status = API.Status.EXPERIMENTAL, since = "3.0")
-//TODO assert close
 public class GLGif implements GLTex {
     @Getter
     protected final String name;
@@ -34,6 +33,9 @@ public class GLGif implements GLTex {
     protected int currentFrameId = 0;
 
     protected long lastUpdateTime = System.currentTimeMillis();
+
+    @Getter
+    protected boolean closed = false;
 
     public GLGif(String name, InputStream inputStream) {
         this.name = name;
@@ -122,13 +124,9 @@ public class GLGif implements GLTex {
     }
 
     @Override
-    public void close() {
-        for (GLGifFrame frame : this.frames)
-            frame.texture().close();
-    }
-
-    @Override
     public void bind() {
+        assertClose();
+
         CometRenderer.getDevice().getPipelineStateManager().bindTexture(getId());
     }
 
@@ -139,6 +137,8 @@ public class GLGif implements GLTex {
 
     @Override
     public void setFiltering(TextureFiltering textureFiltering) {
+        assertClose();
+
         for (GLGifFrame frame : this.frames)
             frame.texture().setFiltering(textureFiltering);
     }
@@ -150,6 +150,8 @@ public class GLGif implements GLTex {
 
     @Override
     public void setWrapping(TextureWrapping textureWrapping) {
+        assertClose();
+
         for (GLGifFrame frame : this.frames)
             frame.texture().setWrapping(textureWrapping);
     }
@@ -171,8 +173,25 @@ public class GLGif implements GLTex {
 
     @Override
     public int getId() {
+        assertClose();
+
         updateFrame();
         return this.currentFrame.texture().getId();
+    }
+
+    private void assertClose() {
+        if (this.closed)
+            throw new IllegalStateException(String.format("Gif[%s] is closed.", getName()));
+    }
+
+    @Override
+    public void close() {
+        if (!this.closed) {
+            this.closed = true;
+
+            for (GLGifFrame frame : this.frames)
+                frame.texture().close();
+        }
     }
 
     private void updateFrame() {
