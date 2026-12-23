@@ -25,6 +25,8 @@ public interface GLTex extends AutoCloseable {
 
     int getId();
 
+    boolean isClosed();
+
     @Override
     void close();
 }
