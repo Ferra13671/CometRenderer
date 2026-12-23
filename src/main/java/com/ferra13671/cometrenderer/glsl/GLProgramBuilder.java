@@ -36,11 +36,10 @@ public class GLProgramBuilder extends Builder<GLProgram> {
 
         this.registry.setImmutable(CometTags.COMPILED_SHADERS, new LinkedHashMap<>());
         this.registry.setImmutable(CometTags.UNIFORMS, new LinkedHashMap<>());
+        this.registry.setImmutable(CometTags.SNIPPETS, snippets);
 
         for (GLProgramSnippet snippet : snippets)
             snippet.applyTo(this);
-
-        this.registry.setImmutable(CometTags.SNIPPETS, snippets);
 
         for (CompilerExtension extension : CometCompiler.getExtensions())
             extension.onCreateGLSLBuilder(this.registry);
@@ -154,8 +153,6 @@ public class GLProgramBuilder extends Builder<GLProgram> {
 
     /**
      * Собирает все данные в сборщике в новый фрагмент программы.
-     *
-     * @implNote Имя, которое вы задали в сборщике, не будет сохранено.
      *
      * @return новый фрагмент программы.
      */

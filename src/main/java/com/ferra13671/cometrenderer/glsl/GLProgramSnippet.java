@@ -32,6 +32,10 @@ public record GLProgramSnippet(Registry registry) {
     private <T> void processTag(Tag<T> tag, GLProgramBuilder builder) {
         T tagValue = this.registry.get(tag).orElseThrow();
 
+        if (tag == CometTags.SNIPPETS)
+            for (GLProgramSnippet snippet : CometTags.SNIPPETS.cast(tagValue))
+                snippet.applyTo(builder);
+        else
         if (tag == CometTags.NAME)
             builder.name(CometTags.NAME.cast(tagValue));
         else
