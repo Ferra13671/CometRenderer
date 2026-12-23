@@ -196,11 +196,11 @@ public class GLGif implements GLTex {
 
     private void updateFrame() {
         while (this.lastUpdateTime + this.currentFrame.delay() <= System.currentTimeMillis())
-            setCurrentFrame(this.currentFrameId++ % (this.frames.size() - 1));
+            setCurrentFrame(this.frames.size() > 1 ? this.currentFrameId++ % (this.frames.size() - 1) : 0);
     }
 
     private void setCurrentFrame(int frameId) {
-        this.lastUpdateTime = this.lastUpdateTime + this.currentFrame.delay();
+        this.lastUpdateTime = this.lastUpdateTime + Math.max(this.currentFrame.delay(), 1);
         this.currentFrame = this.frames.get(frameId);
     }
 
