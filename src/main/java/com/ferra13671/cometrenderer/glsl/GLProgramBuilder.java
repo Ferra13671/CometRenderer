@@ -14,9 +14,11 @@ import com.ferra13671.cometrenderer.glsl.uniform.GLUniform;
 import com.ferra13671.cometrenderer.glsl.uniform.UniformType;
 import lombok.NonNull;
 import org.apiguardian.api.API;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -58,9 +60,10 @@ public class GLProgramBuilder extends Builder<GLProgram> {
         return this;
     }
 
-    @NonNull
     @API(status = API.Status.MAINTAINED, since = "3.0")
-    public GLProgramBuilder shader(GLShader shader) {
+    public @NotNull GLProgramBuilder shader(@NotNull GLShader shader) {
+        Objects.requireNonNull(shader, "shader");
+
         Map<ShaderType, GLShader> compiledShaders = this.registry.get(CometTags.COMPILED_SHADERS).orElseThrow();
         ShaderType shaderType = shader.getShaderType();
 
@@ -72,24 +75,26 @@ public class GLProgramBuilder extends Builder<GLProgram> {
         return this;
     }
 
-    public <S> GLProgramBuilder tag(@NonNull Tag<S> tag, S value) {
+    public @NotNull <S> GLProgramBuilder tag(@NotNull Tag<S> tag, S value) {
+        Objects.requireNonNull(tag, "tag");
+
         this.registry.set(tag, value);
 
         return this;
     }
 
     @API(status = API.Status.MAINTAINED, since = "2.5")
-    public <S> S getFromTag(Tag<S> tag) {
+    public @NotNull <S> S getFromTag(Tag<S> tag) {
         return this.registry.get(tag).orElseThrow();
     }
 
     @API(status = API.Status.MAINTAINED, since = "3.1")
-    public <S> Optional<S> getFromTagOptional(Tag<S> tag) {
+    public @NotNull <S> Optional<S> getFromTagOptional(Tag<S> tag) {
         return this.registry.get(tag);
     }
 
     @API(status = API.Status.MAINTAINED, since = "3.1")
-    public GLProgramBuilder beforeBuildConsumer(Consumer<GLProgramBuilder> consumer) {
+    public @NotNull GLProgramBuilder beforeBuildConsumer(Consumer<GLProgramBuilder> consumer) {
         this.beforeBuildConsumer = consumer;
 
         return this;
@@ -106,7 +111,10 @@ public class GLProgramBuilder extends Builder<GLProgram> {
      * @see GLUniform
      */
     @NonNull
-    public <S extends GLUniform> GLProgramBuilder uniform(String name, UniformType<S> uniformType) {
+    public @NotNull <S extends GLUniform> GLProgramBuilder uniform(@NotNull String name, @NotNull UniformType<S> uniformType) {
+        Objects.requireNonNull(name, "name");
+        Objects.requireNonNull(uniformType, "uniform type");
+
         Map<String, UniformType<?>> uniforms = this.registry.get(CometTags.UNIFORMS).orElseThrow();
 
         if (uniforms.containsKey(name))
@@ -123,7 +131,9 @@ public class GLProgramBuilder extends Builder<GLProgram> {
      * @return сборщик программы.
      */
     @NonNull
-    public GLProgramBuilder sampler(String name) {
+    public @NotNull GLProgramBuilder sampler(@NotNull String name) {
+        Objects.requireNonNull(name, "name");
+
         uniform(name, UniformType.SAMPLER);
         return this;
     }
