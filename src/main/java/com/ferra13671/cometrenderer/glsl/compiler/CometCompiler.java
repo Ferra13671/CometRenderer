@@ -51,70 +51,76 @@ public class CometCompiler {
 
         int programId = CometRenderer.getDevice().createProgram();
 
-        Map<ShaderType, GLShader> compiledShaders = registry.get(CometTags.COMPILED_SHADERS).orElseThrow();
-        Map<String, UniformType<?>> uniforms = new LinkedHashMap<>();
+        try {
+            Map<ShaderType, GLShader> compiledShaders = registry.get(CometTags.COMPILED_SHADERS).orElseThrow();
+            Map<String, UniformType<?>> uniforms = new LinkedHashMap<>();
 
-        compiledShaders.forEach((type, shader) -> {
-            if (shader.getRegistry().contains(CometTags.UNIFORMS))
-                uniforms.putAll(shader.getRegistry().get(CometTags.UNIFORMS).orElseThrow());
+            compiledShaders.forEach((type, shader) -> {
+                if (shader.getRegistry().contains(CometTags.UNIFORMS))
+                    uniforms.putAll(shader.getRegistry().get(CometTags.UNIFORMS).orElseThrow());
 
-            GL20.glAttachShader(programId, shader.getId());
-        });
+                GL20.glAttachShader(programId, shader.getId());
+            });
 
-        uniforms.putAll(registry.get(CometTags.UNIFORMS).orElseThrow());
+            uniforms.putAll(registry.get(CometTags.UNIFORMS).orElseThrow());
 
-        Map<String, GLUniform> uniformsByName = new HashMap<>();
-        List<SamplerUniform> samplers = new ArrayList<>();
-        List<BufferUniform> bufferUniforms = new ArrayList<>();
+            Map<String, GLUniform> uniformsByName = new HashMap<>();
+            List<SamplerUniform> samplers = new ArrayList<>();
+            List<BufferUniform> bufferUniforms = new ArrayList<>();
 
-        GL20.glLinkProgram(programId);
-        CompileStatus status = CompileStatus.fromStatusId(GL20.glGetProgrami(programId, GL20.GL_LINK_STATUS));
+            GL20.glLinkProgram(programId);
+            CompileStatus status = CompileStatus.fromStatusId(GL20.glGetProgrami(programId, GL20.GL_LINK_STATUS));
 
-        if (status != CompileStatus.FAILURE) {
-            CometRenderer.getDevice().getPipelineStateManager().setProgram(programId);
+            if (status != CompileStatus.FAILURE) {
+                CometRenderer.getDevice().getPipelineStateManager().setProgram(programId);
 
-            int samplersCount = 0;
-            int bufferUniformsCount = 0;
+                int samplersCount = 0;
+                int bufferUniformsCount = 0;
 
-            for (Map.Entry<String, UniformType<?>> uniformEntry : uniforms.entrySet()) {
-                GLUniform uniform = uniformEntry.getValue().uniformCreator().apply(
-                        uniformEntry.getKey(),
-                        GL20.glGetUniformLocation(programId, uniformEntry.getKey())
-                );
+                for (Map.Entry<String, UniformType<?>> uniformEntry : uniforms.entrySet()) {
+                    GLUniform uniform = uniformEntry.getValue().uniformCreator().apply(
+                            uniformEntry.getKey(),
+                            GL20.glGetUniformLocation(programId, uniformEntry.getKey())
+                    );
 
-                if (uniform.getLocation() == -1 && !(uniform instanceof BufferUniform))
-                    throw Exceptions.noSuchUniform(uniform.getName(), name);
+                    if (uniform.getLocation() == -1 && !(uniform instanceof BufferUniform))
+                        throw Exceptions.noSuchUniform(uniform.getName(), name);
 
-                uniformsByName.put(uniformEntry.getKey(), uniform);
+                    uniformsByName.put(uniformEntry.getKey(), uniform);
 
-                if (uniform instanceof SamplerUniform sampler) {
-                    samplers.add(sampler);
-                    sampler.setUnit(samplersCount);
-                    samplersCount++;
+                    if (uniform instanceof SamplerUniform sampler) {
+                        samplers.add(sampler);
+                        sampler.setUnit(samplersCount);
+                        samplersCount++;
+                    }
+
+                    if (uniform instanceof BufferUniform bufferUniform) {
+                        bufferUniforms.add(bufferUniform);
+                        bufferUniform.setBufferBinding(bufferUniformsCount);
+                        GL31.glUniformBlockBinding(programId, bufferUniform.getBufferIndex(), bufferUniformsCount);
+                        bufferUniformsCount++;
+                    }
                 }
-
-                if (uniform instanceof BufferUniform bufferUniform) {
-                    bufferUniforms.add(bufferUniform);
-                    bufferUniform.setBufferBinding(bufferUniformsCount);
-                    GL31.glUniformBlockBinding(programId, bufferUniform.getBufferIndex(), bufferUniformsCount);
-                    bufferUniformsCount++;
-                }
+            } else {
+                throw Exceptions.compileProgramFailed(name, GL20.glGetProgramInfoLog(programId).trim());
             }
-        } else {
-            throw Exceptions.compileProgramFailed(name, GL20.glGetProgramInfoLog(programId).trim());
+
+            GLProgram program = new GLProgram(
+                    name,
+                    programId,
+                    new HashSet<>(Arrays.asList(registry.get(CometTags.SNIPPETS).orElseThrow())),
+                    uniformsByName,
+                    samplers,
+                    bufferUniforms
+            );
+            uniformsByName.forEach((s, uniform) -> uniform.setProgram(program));
+
+            return program;
+        } catch (Exception e) {
+            CometRenderer.getDevice().deleteProgram(programId);
+
+            throw e;
         }
-
-        GLProgram program = new GLProgram(
-                name,
-                programId,
-                new HashSet<>(Arrays.asList(registry.get(CometTags.SNIPPETS).orElseThrow())),
-                uniformsByName,
-                samplers,
-                bufferUniforms
-        );
-        uniformsByName.forEach((s, uniform) -> uniform.setProgram(program));
-
-        return program;
     }
 
     @NonNull
@@ -135,29 +141,35 @@ public class CometCompiler {
 
         int shaderId = CometRenderer.getDevice().createShader(shaderType);
 
-        GL20.glShaderSource(shaderId, source);
-        GL20.glCompileShader(shaderId);
+        try {
+            GL20.glShaderSource(shaderId, source);
+            GL20.glCompileShader(shaderId);
 
-        CompileStatus status = CompileStatus.fromStatusId(GL20.glGetShaderi(shaderId, GL20.GL_COMPILE_STATUS));
-        if (status == CompileStatus.FAILURE)
-            throw Exceptions.compileShaderFailed(processedShader.getName(), GL20.glGetShaderInfoLog(shaderId).trim(), source);
-        else if (CometRenderer.getConfig().isLogShaderSources())
-            CometRenderer.getLogger().log(String.format(
-                    """
-                    Shader with name '%s' compiled successfully.
-                    --- Source ---
-                    %s
-                    --------------""",
+            CompileStatus status = CompileStatus.fromStatusId(GL20.glGetShaderi(shaderId, GL20.GL_COMPILE_STATUS));
+            if (status == CompileStatus.FAILURE)
+                throw Exceptions.compileShaderFailed(processedShader.getName(), GL20.glGetShaderInfoLog(shaderId).trim(), source);
+            else if (CometRenderer.getConfig().isLogShaderSources())
+                CometRenderer.getLogger().log(String.format(
+                        """
+                        Shader with name '%s' compiled successfully.
+                        --- Source ---
+                        %s
+                        --------------""",
+                        processedShader.getName(),
+                        source
+                ));
+
+            return new GLShader(
                     processedShader.getName(),
-                    source
-            ));
+                    shaderId,
+                    shaderType,
+                    shaderRegistry
+            );
+        } catch (Exception e) {
+            CometRenderer.getDevice().deleteShader(shaderId);
 
-        return new GLShader(
-                processedShader.getName(),
-                shaderId,
-                shaderType,
-                shaderRegistry
-        );
+            throw e;
+        }
     }
 
     @API(status = API.Status.INTERNAL)
