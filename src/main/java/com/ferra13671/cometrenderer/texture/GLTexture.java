@@ -5,12 +5,14 @@ import com.ferra13671.cometrenderer.buffer.framebuffer.FramebufferImpl;
 import com.ferra13671.cometrenderer.buffer.framebuffer.FramebufferInfo;
 import com.ferra13671.cometrenderer.device.GLDevice;
 import com.ferra13671.cometrenderer.device.directstate.DirectStateManager;
+import com.ferra13671.cometrenderer.device.state.PipelineStateManager;
 import com.ferra13671.cometrenderer.texture.loader.TextureLoader;
 import lombok.Getter;
 import org.apiguardian.api.API;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL30;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
@@ -88,6 +90,9 @@ public class GLTexture implements GLTex {
                 .build()
         );
 
+        int prevRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+
         framebuffer.getColorTexture().close();
         framebuffer.setColorTexture(this);
         framebuffer.bind(true);
@@ -102,6 +107,10 @@ public class GLTexture implements GLTex {
 
         framebuffer.setColorTexture(null);
         framebuffer.close();
+
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+        psm.setReadFramebuffer(prevRead);
+        psm.setDrawFramebuffer(prevDraw);
 
         return texture;
     }
