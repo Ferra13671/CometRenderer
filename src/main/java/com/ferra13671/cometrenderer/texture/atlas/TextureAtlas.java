@@ -1,15 +1,18 @@
 package com.ferra13671.cometrenderer.texture.atlas;
 
 import com.ferra13671.cometrenderer.texture.*;
+import lombok.Getter;
 import org.apiguardian.api.API;
 
 import java.util.*;
 
 @API(status = API.Status.EXPERIMENTAL, since = "3.0")
-//TODO assert close
 public class TextureAtlas implements GLTex {
     private final GLTexture texture;
     private final HashMap<String, TextureBorder> borders = new HashMap<>();
+
+    @Getter
+    private boolean closed = false;
 
     public TextureAtlas(String name, List<GLTexture> textures) {
         textures = new ArrayList<>(textures);
@@ -73,12 +76,9 @@ public class TextureAtlas implements GLTex {
     }
 
     @Override
-    public void close() {
-        this.texture.close();
-    }
-
-    @Override
     public void bind() {
+        assertClose();
+
         this.texture.bind();
     }
 
@@ -89,6 +89,8 @@ public class TextureAtlas implements GLTex {
 
     @Override
     public void setFiltering(TextureFiltering textureFiltering) {
+        assertClose();
+
         this.texture.setFiltering(textureFiltering);
     }
 
@@ -99,6 +101,8 @@ public class TextureAtlas implements GLTex {
 
     @Override
     public void setWrapping(TextureWrapping textureWrapping) {
+        assertClose();
+
         this.texture.setWrapping(textureWrapping);
     }
 
@@ -119,6 +123,21 @@ public class TextureAtlas implements GLTex {
 
     @Override
     public int getId() {
+        assertClose();
+
         return this.texture.getId();
+    }
+
+    private void assertClose() {
+        if (this.closed)
+            throw new IllegalStateException(String.format("Atlas[%s] is closed.", getName()));
+    }
+
+    @Override
+    public void close() {
+        if (!this.closed) {
+            this.closed = true;
+            this.texture.close();
+        }
     }
 }
