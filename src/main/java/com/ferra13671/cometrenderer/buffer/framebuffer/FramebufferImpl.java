@@ -38,8 +38,6 @@ public class FramebufferImpl implements Framebuffer {
     private boolean closed = false;
 
     public FramebufferImpl(FramebufferInfo framebufferInfo) {
-        this.id = CometRenderer.getDevice().createFramebuffer();
-
         this.name = framebufferInfo.getName();
         this.useColor = framebufferInfo.isUseColor();
         this.useDepth = framebufferInfo.isUseDepth();
@@ -48,8 +46,12 @@ public class FramebufferImpl implements Framebuffer {
         this.clearDepth = framebufferInfo.getClearDepth();
         this.clearStencil = framebufferInfo.getClearStencil();
 
+        if (framebufferInfo.getWidth() <= 0 || framebufferInfo.getHeight() <= 0)
+            throw Exceptions.unsupportedFramebufferConfiguration(this.name, "framebuffer must have a width and height > 0");
         if (!isUseColor() && !isUseDepth())
             throw Exceptions.unsupportedFramebufferConfiguration(this.name, "framebuffer must have at least a color or depth texture");
+
+        this.id = CometRenderer.getDevice().createFramebuffer();
 
         resize(framebufferInfo.getWidth(), framebufferInfo.getHeight());
     }
@@ -73,10 +75,10 @@ public class FramebufferImpl implements Framebuffer {
                             .build()
             );
 
-        if (isUseDepth())
+        if (isUseDepth() || isUseStencil())
             setDepthAndStencilTexture(
                     GLTexture.builder()
-                            .name(this.name + "[Depth]")
+                            .name(this.name + "[Depth/Stencil]")
                             .info(width, height)
                             .colorMode(isUseStencil() ? ColorMode.DEPTH_AND_STENCIL : ColorMode.DEPTH)
                             .filtering(TextureFiltering.DEFAULT)
@@ -89,17 +91,19 @@ public class FramebufferImpl implements Framebuffer {
     public void setColorTexture(GLTexture colorTexture) {
         assertClosed();
 
-        this.colorTexture = colorTexture;
-        this.mainTexture = isUseColor() ? this.colorTexture : this.depthAndStencilTexture;
+        if (isUseColor()) {
+            this.colorTexture = colorTexture;
+            this.mainTexture = isUseColor() ? this.colorTexture : this.depthAndStencilTexture;
 
-        CometRenderer.getDevice().getDirectStateManager().attachFramebufferTexture(this, GL30.GL_COLOR_ATTACHMENT0, colorTexture);
+            CometRenderer.getDevice().getDirectStateManager().attachFramebufferTexture(this, GL30.GL_COLOR_ATTACHMENT0, colorTexture);
+        }
     }
 
     @API(status = API.Status.INTERNAL, since = "3.0")
     public void setDepthAndStencilTexture(GLTexture depthAndStencilTexture) {
         assertClosed();
 
-        if (isUseDepth()) {
+        if (isUseDepth() || isUseStencil()) {
             this.depthAndStencilTexture = depthAndStencilTexture;
             this.mainTexture = isUseColor() ? this.colorTexture : this.depthAndStencilTexture;
 

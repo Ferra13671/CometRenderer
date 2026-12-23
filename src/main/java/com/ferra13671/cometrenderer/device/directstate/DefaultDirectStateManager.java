@@ -35,7 +35,7 @@ public class DefaultDirectStateManager implements DirectStateManager {
     @Override
     public int createSampler() {
         int sampler = GL33.glGenSamplers();
-        int prevSampler = GL33.glGetIntegeri(GL33.GL_SAMPLER_BINDING, 0);
+        int prevSampler = GL30.glGetIntegeri(GL33.GL_SAMPLER_BINDING, 0);
 
         PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
 
@@ -47,11 +47,15 @@ public class DefaultDirectStateManager implements DirectStateManager {
 
     @Override
     public void attachFramebufferTexture(Framebuffer framebuffer, int attachment, GLTex texture) {
-        int prevFramebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER);
+        int prevRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
 
         framebuffer.bind(false);
         GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, attachment, GL11.GL_TEXTURE_2D, texture == null ? 0 : texture.getId(), 0);
-        CometRenderer.getDevice().getPipelineStateManager().setFramebuffer(prevFramebuffer);
+
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+        psm.setReadFramebuffer(prevRead);
+        psm.setDrawFramebuffer(prevDraw);
     }
 
     @Override
