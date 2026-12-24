@@ -69,6 +69,7 @@ public class GLTexture implements GLTex {
     /**
      * Создаёт копию текущей текстуры и "обрезает" её.
      */
+    //TODO restore viewport
     public GLTexture cutTexture(float u1, float v1, float u2, float v2) {
         assertClosed();
 

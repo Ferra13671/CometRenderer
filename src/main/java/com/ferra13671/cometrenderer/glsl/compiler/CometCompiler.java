@@ -116,7 +116,7 @@ public class CometCompiler {
             uniformsByName.forEach((s, uniform) -> uniform.setProgram(program));
 
             return program;
-        } catch (Exception e) {
+        } catch (Exception e) { //TODO maybe Throwable?
             CometRenderer.getDevice().deleteProgram(programId);
 
             throw e;
@@ -165,7 +165,7 @@ public class CometCompiler {
                     shaderType,
                     shaderRegistry
             );
-        } catch (Exception e) {
+        } catch (Exception e) { //TODO maybe Throwable?
             CometRenderer.getDevice().deleteShader(shaderId);
 
             throw e;

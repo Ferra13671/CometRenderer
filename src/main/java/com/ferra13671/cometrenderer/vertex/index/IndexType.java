@@ -30,6 +30,7 @@ public enum IndexType {
 	public final int bytes;
 	/** Айди типа индексов в OpenGL. **/
 	public final int glId;
+	//TODO remove boxing
 	public final BiConsumer<ByteBuffer, Number> putConsumer;
 
 	public static IndexType best(int indexCount) {

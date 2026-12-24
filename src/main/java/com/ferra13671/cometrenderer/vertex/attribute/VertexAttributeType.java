@@ -30,6 +30,7 @@ import java.util.function.Function;
  * @see VertexAttribute
  * @see VertexFormat
  */
+//TODO array cache (T[])
 @API(status = API.Status.MAINTAINED, since = "1.4")
 @Builder
 public record VertexAttributeType<T>(String name, int offset, int primitivesCount, int primitivesPerAttribute, int glId, Class<T> clazz, AttributeUploadFunction<T> uploadFunction) {

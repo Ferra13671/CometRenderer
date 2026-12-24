@@ -117,6 +117,7 @@ public class GLGif implements GLTex {
                 reader.dispose();
             }
 
+            //TODO add protect
             this.currentFrame = this.frames.get(0);
         } catch (Exception e) {
             throw new UnsupportedOperationException(e);

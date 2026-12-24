@@ -21,6 +21,7 @@ public abstract class GLSLLoader<T> {
             return content;
         }
     };
+    //TODO resource not found exception (inputStream == null)
     public static final GLSLLoader<String> IN_JAR = new GLSLLoader<>() {
         @Override
         public @NotNull String load(String path) throws Exception {

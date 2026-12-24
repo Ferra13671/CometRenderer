@@ -167,7 +167,7 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
     @Override
     public IMeshBuilder beginInstance() {
         if (this.vertexFormat.getType() != VertexFormatType.PerInstance)
-            throw Exceptions.badMeshStructure("nextVertex() supports only for per-instance meshes");
+            throw Exceptions.badMeshStructure("beginInstance() supports only for per-instance meshes");
 
         beginVertex();
 
@@ -197,6 +197,8 @@ public class MeshBuilder extends Builder<Mesh> implements IMeshBuilder {
         return vertex(this.tempVector.x, this.tempVector.y, this.tempVector.z);
     }
 
+    //TODO overloads attribute(..., T), attribute(..., T, T), attribute(..., T, T, T), ...
+    //TODO attribute(int id, ...)
     @Override
     @SafeVarargs
     public final <T> MeshBuilder attribute(String name, VertexAttributeType<T> attributeType, T... values) {

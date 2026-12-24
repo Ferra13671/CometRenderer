@@ -38,6 +38,7 @@ public enum Disposal {
                 0
         ));
     }),
+    //TODO protect if first frame disposal = ToPrevious
     ToPrevious((frames, imageData) -> imageData.right(), frames -> {
         GLGifFrame prevFrame = frames.get(frames.size() - 2);
         frames.add(new GLGifFrame(prevFrame.texture(), prevFrame.image(), 0));

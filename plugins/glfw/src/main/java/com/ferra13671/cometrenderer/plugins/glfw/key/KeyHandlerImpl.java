@@ -14,6 +14,7 @@ public class KeyHandlerImpl implements KeyHandler {
 
     @Override
     public void onKey(int key, int action) {
+        //TODO GLFW_REPEAT support
         switch (action) {
             case GLFW.GLFW_PRESS -> {
                 this.activeKeys.add(key);
