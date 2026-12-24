@@ -45,6 +45,7 @@ public final class GLProgram implements Program {
     private final List<SamplerUniform> samplers;
     private final List<BufferUniform> bufferUniforms;
     /** Список униформ, которые были обновлены. Данный список нужен для того, что бы повторно загружать в GPU только те униформы, которые были обновлены. **/
+    //TODO remove the ability to add the same GLUniform twice
     private final List<GLUniform> updatedUniforms = new ArrayList<>();
 
     @Getter
@@ -115,6 +116,7 @@ public final class GLProgram implements Program {
         T uniform = getUniformNullable(name, type);
         if (uniform == null)
             throw Exceptions.noSuchUniform(name, this.name);
+
         return uniform;
     }
 
@@ -135,6 +137,7 @@ public final class GLProgram implements Program {
     public <T extends GLUniform> T getUniformNullable(String name, UniformType<T> type) {
         assertClosed();
 
+        //TODO type check
         return (T) this.uniformsByName.get(name);
     }
 
@@ -225,8 +228,12 @@ public final class GLProgram implements Program {
             this.closed = true;
             CometRenderer.getDevice().deleteProgram(this.id);
 
+            this.uniformsByName.forEach((s, uniform) -> uniform.closeInternal());
+
             this.uniformsByName.clear();
             this.samplers.clear();
+            this.bufferUniforms.clear();
+            this.updatedUniforms.clear();
         }
     }
 

@@ -17,6 +17,7 @@ import java.nio.FloatBuffer;
 public class Matrix4FGLUniform extends GLUniform {
     /** Буфер, в который будет записываться матрица. **/
     private final FloatBuffer buffer = MemoryUtil.memAllocFloat(16);
+    private boolean closed = false;
 
     public Matrix4FGLUniform(String name, int location) {
         super(name, location);
@@ -28,12 +29,25 @@ public class Matrix4FGLUniform extends GLUniform {
      * @param matrix4f матрица, которая будет записан как параметр в униформу.
      */
     public void set(Matrix4fc matrix4f) {
+        this.buffer.position(0);
         matrix4f.get(this.buffer);
+
         this.program.addUpdatedUniform(this);
     }
 
     @Override
     public void upload() {
+        if (this.closed)
+            throw new IllegalStateException(String.format("Uniform[%s] is closed.", getName()));
+
         GL20.glUniformMatrix4fv(getLocation(), false, this.buffer);
+    }
+
+    @Override
+    public void closeInternal() {
+        if (!this.closed) {
+            this.closed = true;
+            MemoryUtil.memFree(this.buffer);
+        }
     }
 }

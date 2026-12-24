@@ -34,4 +34,7 @@ public abstract class GLUniform {
      */
     @API(status = API.Status.INTERNAL)
     public abstract void upload();
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    public void closeInternal() {}
 }
