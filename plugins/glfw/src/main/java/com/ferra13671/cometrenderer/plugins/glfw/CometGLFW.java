@@ -21,7 +21,8 @@ public class CometGLFW {
         if (CometRenderer.getRegistry().contains(CometTags.INITIALIZED))
             throw new IllegalStateException("CometGLFW initialization must be called before CometRenderer initialization.");
 
-        glfwInit();
+        if (!glfwInit())
+            throw new IllegalStateException("Failed to initialize GLFW.");
 
         window = new WindowImpl(windowHints, new KeyHandlerImpl(), new KeyHandlerImpl(), fullScreenSwitchCombination, true);
 
