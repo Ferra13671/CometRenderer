@@ -6,9 +6,11 @@ import lombok.experimental.UtilityClass;
 import org.apiguardian.api.API;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
 
+//TODO testing
 @API(status = API.Status.EXPERIMENTAL, since = "2.8")
 @UtilityClass
 public class RegexCompilerProcessor {
@@ -16,7 +18,7 @@ public class RegexCompilerProcessor {
     public void processContent(Registry glslFileRegistry, Registry builderRegistry) {
         GLSLContent content = glslFileRegistry.get(CometTags.CONTENT).orElseThrow();
 
-        Set<RegexCompilerExtension> extensions = new HashSet<>();
+        Set<RegexCompilerExtension> extensions = new LinkedHashSet<>();
         for (CompilerExtension e : CometCompiler.getExtensions())
             extensions.addAll(e.getRegexExtensions());
 
