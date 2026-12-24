@@ -3,29 +3,53 @@ package com.ferra13671.cometrenderer.scissor;
 import com.ferra13671.cometrenderer.CometRenderer;
 import org.apiguardian.api.API;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Objects;
-import java.util.Stack;
 
 @API(status = API.Status.STABLE, since = "1.1")
-public class ScissorStack extends Stack<ScissorRect> {
+public class ScissorStack {
+    private final Deque<ScissorRect> stack = new ArrayDeque<>();
 
-    @Override
     public ScissorRect push(ScissorRect rect) {
+        Objects.requireNonNull(rect, "rect");
+
         ScissorRect scissorRect = rect;
-        if (!isEmpty())
+        if (!this.stack.isEmpty())
             scissorRect = Objects.requireNonNullElse(rect.intersection(peek()), new ScissorRect(0, 0, 0, 0));
 
-        ScissorRect r = super.push(scissorRect);
+        this.stack.push(scissorRect);
+        syncState();
+
+        return scissorRect;
+    }
+
+    public ScissorRect pop() {
+        ScissorRect r = this.stack.pop();
         syncState();
 
         return r;
     }
 
-    @Override
-    public ScissorRect pop() {
-        ScissorRect r = super.pop();
+    @API(status = API.Status.MAINTAINED, since = "3.1")
+    public ScissorRect peek() {
+        return this.stack.peek();
+    }
+
+    @API(status = API.Status.MAINTAINED, since = "3.1")
+    public boolean isEmpty() {
+        return this.stack.isEmpty();
+    }
+
+    @API(status = API.Status.MAINTAINED, since = "3.1")
+    public int size() {
+        return this.stack.size();
+    }
+
+    @API(status = API.Status.MAINTAINED, since = "3.1")
+    public void clear() {
+        this.stack.clear();
         syncState();
-        return r;
     }
 
     @API(status = API.Status.MAINTAINED, since = "3.1")
@@ -35,9 +59,9 @@ public class ScissorStack extends Stack<ScissorRect> {
     }
 
     private void syncState() {
-        if (!isEmpty()) {
+        if (!this.stack.isEmpty()) {
             CometRenderer.getDevice().getPipelineStateManager().setScissor(true);
-            peek().bind();
+            this.stack.peek().bind();
         } else
             CometRenderer.getDevice().getPipelineStateManager().setScissor(false);
     }
