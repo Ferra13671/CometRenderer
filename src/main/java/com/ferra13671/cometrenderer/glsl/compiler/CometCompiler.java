@@ -185,7 +185,7 @@ public class CometCompiler {
     void removeComments(@NonNull Registry glslFileRegistry) {
         GLSLContent content = glslFileRegistry.get(CometTags.CONTENT).orElseThrow();
 
+        content.set(Pattern.compile("/\\*[\\s\\S]*?\\*/", Pattern.MULTILINE).matcher(content.concatLines()).replaceAll(""));
         content.set(Pattern.compile("//.*", Pattern.MULTILINE).matcher(content.concatLines()).replaceAll(""));
-        content.set(Pattern.compile("/\\*[\\s\\S]*\\*/", Pattern.MULTILINE).matcher(content.concatLines()).replaceAll(""));
     }
 }
