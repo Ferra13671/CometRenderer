@@ -7,6 +7,6 @@ import org.apiguardian.api.API;
 public class WrongVertexFormatTypeException extends CometException {
 
     public WrongVertexFormatTypeException(String givenType, String requiredType) {
-        super(String.format("The received vertex format has target '%s', but '%s' was expected.", givenType, requiredType));
+        super(String.format("The received vertex format has type '%s', but '%s' was expected.", givenType, requiredType));
     }
 }
