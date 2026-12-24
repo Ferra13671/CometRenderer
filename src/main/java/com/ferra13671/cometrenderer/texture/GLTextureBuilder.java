@@ -60,19 +60,15 @@ public class GLTextureBuilder<T> extends Builder<GLTexture> {
 
     @Override
     public GLTexture build() {
-        try {
-            assertNotNull(this.name, "name");
-            assertNotNull(this.info, "info");
-            assertNotNull(this.colorMode, "color mode");
+        assertNotNull(this.name, "name");
+        assertNotNull(this.info, "info");
+        assertNotNull(this.colorMode, "color mode");
 
-            GLTexture texture = new GLTexture(this.name, this.colorMode, this.info);
+        GLTexture texture = new GLTexture(this.name, this.colorMode, this.info);
 
-            texture.setFiltering(this.filtering);
-            texture.setWrapping(this.wrapping);
+        texture.setFiltering(this.filtering);
+        texture.setWrapping(this.wrapping);
 
-            return texture;
-        } catch (Exception e) {
-            throw new UnsupportedOperationException(e);
-        }
+        return texture;
     }
 }
