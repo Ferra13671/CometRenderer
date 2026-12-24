@@ -5,6 +5,7 @@ import com.ferra13671.cometrenderer.buffer.framebuffer.FramebufferImpl;
 import com.ferra13671.cometrenderer.buffer.framebuffer.FramebufferInfo;
 import com.ferra13671.cometrenderer.plugins.glfw.callback.*;
 import com.ferra13671.cometrenderer.plugins.glfw.key.KeyHandler;
+import com.ferra13671.cometrenderer.utils.GLVersion;
 import lombok.Getter;
 import lombok.Setter;
 import org.lwjgl.glfw.GLFWDropCallback;
@@ -56,6 +57,7 @@ final class WindowImpl implements Window {
     private final FullScreenSwitchCombination fullScreenSwitchCombination;
     private final boolean clearFramebuffer;
 
+    //TODO maybe fix framebuffer=null before first loop?
     @Getter
     private Framebuffer framebuffer;
 
@@ -134,6 +136,7 @@ final class WindowImpl implements Window {
                     glfwPollEvents();
                 }
             } finally {
+                // TODO synchronize with CometGLFW (now: CometGLFW.getWindow() -> destroyed window)
                 closeWindow();
             }
         }
@@ -300,6 +303,7 @@ final class WindowImpl implements Window {
         }
     }
 
+    //TODO destroy prev cursor
     @Override
     public void setCursorType(CursorType cursorType) {
         if (cursorType != null) {
@@ -361,12 +365,16 @@ final class WindowImpl implements Window {
     void setupHints() {
         glfwDefaultWindowHints();
 
-        if (this.hints.getGlVersion() != null) {
-            glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, (int) (this.hints.getGlVersion().id / 10f));
-            glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, this.hints.getGlVersion().id % 10);
-        }
+        GLVersion version = this.hints.getGlVersion();
+        if (version == null)
+            version = CometGLFW.getMaxSupportedOpenGL();
+
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, (int) (version.id / 10f));
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, version.id % 10);
+
         glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, this.hints.isDebugContext() ? GLFW_TRUE : GLFW_FALSE);
         glfwWindowHint(GLFW_OPENGL_PROFILE, this.hints.getGlProfile().glfwId);
+        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
 
         glfwWindowHint(GLFW_RESIZABLE, this.hints.isResizable() ? GLFW_TRUE : GLFW_FALSE);
         glfwWindowHint(GLFW_DECORATED, this.hints.isDecorated() ? GLFW_TRUE : GLFW_FALSE);

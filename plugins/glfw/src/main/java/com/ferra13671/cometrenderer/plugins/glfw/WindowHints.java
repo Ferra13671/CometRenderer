@@ -18,7 +18,7 @@ public class WindowHints {
     private boolean debugContext = false;
     @Builder.Default
     @NonNull
-    private GLProfile glProfile = GLProfile.Any;
+    private GLProfile glProfile = GLProfile.Core;
 
     @Builder.Default
     private boolean resizable = true;
