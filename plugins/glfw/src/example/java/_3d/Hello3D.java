@@ -35,9 +35,8 @@ public class Hello3D {
     long lastSecond = System.currentTimeMillis();
     public void main(String[] args) {
         CometGLFW.init(
-                WindowHints.DEFAULT,
-                FullScreenSwitchCombination.F11,
-                true
+                WindowHints.builder().debugContext(true).build(),
+                FullScreenSwitchCombination.F11
         );
         CometRenderer.init(Config.DEFAULT);
 
