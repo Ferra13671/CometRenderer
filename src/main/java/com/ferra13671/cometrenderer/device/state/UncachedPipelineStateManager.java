@@ -70,6 +70,21 @@ public class UncachedPipelineStateManager implements PipelineStateManager {
     }
 
     @Override
+    public void setClearColor(float red, float green, float blue, float alpha) {
+        GL11.glClearColor(red, green, blue, alpha);
+    }
+
+    @Override
+    public void setClearDepth(double depth) {
+        GL11.glClearDepth(depth);
+    }
+
+    @Override
+    public void setClearStencil(int stencil) {
+        GL11.glClearStencil(stencil);
+    }
+
+    @Override
     public void setScissor(boolean scissor) {
         if (scissor)
             GL11.glEnable(GL11.GL_SCISSOR_TEST);

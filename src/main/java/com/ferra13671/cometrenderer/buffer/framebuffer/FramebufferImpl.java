@@ -2,6 +2,7 @@ package com.ferra13671.cometrenderer.buffer.framebuffer;
 
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.Exceptions;
+import com.ferra13671.cometrenderer.device.state.PipelineStateManager;
 import com.ferra13671.cometrenderer.texture.ColorMode;
 import com.ferra13671.cometrenderer.texture.GLTexture;
 import com.ferra13671.cometrenderer.texture.TextureFiltering;
@@ -198,7 +199,13 @@ public class FramebufferImpl implements Framebuffer {
         assertClosed();
 
         bind(false);
-        GL11.glClearColor(this.clearColor.getRed() / 255f, this.clearColor.getGreen() / 255f, this.clearColor.getBlue() / 255f, this.clearColor.getAlpha() / 255f);
+
+        CometRenderer.getDevice().getPipelineStateManager().setClearColor(
+                this.clearColor.getRed() / 255f,
+                this.clearColor.getGreen() / 255f,
+                this.clearColor.getBlue() / 255f,
+                this.clearColor.getAlpha() / 255f
+        );
         GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
     }
 
@@ -207,7 +214,8 @@ public class FramebufferImpl implements Framebuffer {
         assertClosed();
 
         bind(false);
-        GL11.glClearDepth(this.clearDepth);
+
+        CometRenderer.getDevice().getPipelineStateManager().setClearDepth(this.clearDepth);
         GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
     }
 
@@ -216,7 +224,8 @@ public class FramebufferImpl implements Framebuffer {
         assertClosed();
 
         bind(false);
-        GL11.glClearStencil(this.clearStencil);
+
+        CometRenderer.getDevice().getPipelineStateManager().setClearStencil(this.clearStencil);
         GL11.glClear(GL11.GL_STENCIL_BUFFER_BIT);
     }
 
@@ -225,9 +234,17 @@ public class FramebufferImpl implements Framebuffer {
         assertClosed();
 
         bind(false);
-        GL11.glClearColor(this.clearColor.getRed() / 255f, this.clearColor.getGreen() / 255f, this.clearColor.getBlue() / 255f, this.clearColor.getAlpha() / 255f);
-        GL11.glClearDepth(this.clearDepth);
-        GL11.glClearStencil(this.clearStencil);
+
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+        psm.setClearColor(
+                this.clearColor.getRed() / 255f,
+                this.clearColor.getGreen() / 255f,
+                this.clearColor.getBlue() / 255f,
+                this.clearColor.getAlpha() / 255f
+        );
+        psm.setClearDepth(this.clearDepth);
+        psm.setClearStencil(this.clearStencil);
+
         GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_STENCIL_BUFFER_BIT);
     }
 

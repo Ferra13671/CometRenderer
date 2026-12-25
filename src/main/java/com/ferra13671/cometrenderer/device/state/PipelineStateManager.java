@@ -38,6 +38,15 @@ public interface PipelineStateManager {
     @API(status = API.Status.INTERNAL, since = "3.1")
     void setBlendConstants(float red, float green, float blue, float alpha);
 
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void setClearColor(float red, float green, float blue, float alpha);
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void setClearDepth(double depth);
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void setClearStencil(int stencil);
+
     void setScissor(boolean scissor);
 
     void scissorBox(int x, int y, int width, int height);

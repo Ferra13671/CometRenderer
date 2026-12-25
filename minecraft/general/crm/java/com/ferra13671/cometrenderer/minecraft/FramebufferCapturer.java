@@ -13,6 +13,7 @@ public class FramebufferCapturer implements HasFramebuffer {
             FramebufferInfo.builder()
                     .name("Captured framebuffer")
                     .useDepth(false)
+                    .useStencil(false)
                     .clearColor(Color.blue)
                     .width(1)
                     .height(1)

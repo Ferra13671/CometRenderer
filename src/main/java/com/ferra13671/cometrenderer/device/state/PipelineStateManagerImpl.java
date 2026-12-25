@@ -41,6 +41,10 @@ public class PipelineStateManagerImpl implements PipelineStateManager {
     BlendEquation alphaEquation = BlendEquation.ADD;
     final float[] blendConstantColor = {0f, 0f, 0f, 0f};
 
+    final float[] clearColor = {0f, 0f, 0f, 0f};
+    double clearDepth = 1d;
+    int clearStencil = 0;
+
     final int[] scissorBox = {-1, -1, -1, -1};
     final int[] viewport = {-1, -1, -1, -1};
 
@@ -174,6 +178,41 @@ public class PipelineStateManagerImpl implements PipelineStateManager {
             this.blendConstantColor[1] = green;
             this.blendConstantColor[2] = blue;
             this.blendConstantColor[3] = alpha;
+        }
+    }
+
+    @Override
+    public void setClearColor(float red, float green, float blue, float alpha) {
+        if (
+                this.clearColor[0] != red ||
+                this.clearColor[1] != green ||
+                this.clearColor[2] != blue ||
+                this.clearColor[3] != alpha
+        ) {
+            GL11.glClearColor(red, green, blue, alpha);
+
+            this.clearColor[0] = red;
+            this.clearColor[1] = green;
+            this.clearColor[2] = blue;
+            this.clearColor[3] = alpha;
+        }
+    }
+
+    @Override
+    public void setClearDepth(double depth) {
+        if (this.clearDepth != depth) {
+            GL11.glClearDepth(depth);
+
+            this.clearDepth = depth;
+        }
+    }
+
+    @Override
+    public void setClearStencil(int stencil) {
+        if (this.clearStencil != stencil) {
+            GL11.glClearStencil(stencil);
+
+            this.clearStencil = stencil;
         }
     }
 
