@@ -2,14 +2,12 @@ package com.ferra13671.cometrenderer.buffer.framebuffer;
 
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.Exceptions;
-import com.ferra13671.cometrenderer.device.state.PipelineStateManager;
 import com.ferra13671.cometrenderer.texture.ColorMode;
 import com.ferra13671.cometrenderer.texture.GLTexture;
 import com.ferra13671.cometrenderer.texture.TextureFiltering;
 import com.ferra13671.cometrenderer.texture.TextureWrapping;
 import lombok.Getter;
 import org.apiguardian.api.API;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
 import java.awt.*;
@@ -198,54 +196,51 @@ public class FramebufferImpl implements Framebuffer {
     public void clearColor() {
         assertClosed();
 
-        bind(false);
-
-        CometRenderer.getDevice().getPipelineStateManager().setClearColor(
-                this.clearColor.getRed() / 255f,
-                this.clearColor.getGreen() / 255f,
-                this.clearColor.getBlue() / 255f,
-                this.clearColor.getAlpha() / 255f
-        );
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
+        if (isUseColor())
+            CometRenderer.getDevice().getDirectStateManager().clearFramebufferColor(
+                    getId(),
+                    this.clearColor.getRed() / 255f,
+                    this.clearColor.getGreen() / 255f,
+                    this.clearColor.getBlue() / 255f,
+                    this.clearColor.getAlpha() / 255f
+            );
     }
 
     @Override
     public void clearDepth() {
         assertClosed();
 
-        bind(false);
-
-        CometRenderer.getDevice().getPipelineStateManager().setClearDepth(this.clearDepth);
-        GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+        if (isUseDepth())
+            CometRenderer.getDevice().getDirectStateManager().clearFramebufferDepth(
+                    getId(),
+                    this.clearDepth
+            );
     }
 
     @Override
     public void clearStencil() {
         assertClosed();
 
-        bind(false);
-
-        CometRenderer.getDevice().getPipelineStateManager().setClearStencil(this.clearStencil);
-        GL11.glClear(GL11.GL_STENCIL_BUFFER_BIT);
+        if (isUseStencil())
+            CometRenderer.getDevice().getDirectStateManager().clearFramebufferStencil(
+                    getId(),
+                    this.clearStencil
+            );
     }
 
     @Override
     public void clearAll() {
         assertClosed();
 
-        bind(false);
-
-        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
-        psm.setClearColor(
+        CometRenderer.getDevice().getDirectStateManager().clearFramebufferAll(
+                getId(),
                 this.clearColor.getRed() / 255f,
                 this.clearColor.getGreen() / 255f,
                 this.clearColor.getBlue() / 255f,
-                this.clearColor.getAlpha() / 255f
+                this.clearColor.getAlpha() / 255f,
+                this.clearDepth,
+                this.clearStencil
         );
-        psm.setClearDepth(this.clearDepth);
-        psm.setClearStencil(this.clearStencil);
-
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_STENCIL_BUFFER_BIT);
     }
 
     private void deleteTextures() {

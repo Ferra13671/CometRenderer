@@ -83,6 +83,72 @@ public class DefaultDirectStateManager implements DirectStateManager {
         CometRenderer.getDevice().getPipelineStateManager().setFramebuffer(dstFramebufferId);
     }
 
+    final float[] clearColorCache = new float[4];
+    @Override
+    public void clearFramebufferColor(int framebufferId, float red, float green, float blue, float alpha) {
+        int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+
+        psm.setDrawFramebuffer(framebufferId);
+
+        clearColorCache[0] = red;
+        clearColorCache[1] = green;
+        clearColorCache[2] = blue;
+        clearColorCache[3] = alpha;
+        GL30.glClearBufferfv(GL11.GL_COLOR, 0, clearColorCache);
+
+        psm.setDrawFramebuffer(prevDraw);
+    }
+
+    final float[] clearDepthCache = new float[1];
+    @Override
+    public void clearFramebufferDepth(int framebufferId, double depth) {
+        int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+
+        psm.setDrawFramebuffer(framebufferId);
+
+        clearDepthCache[0] = (float) depth;
+        GL30.glClearBufferfv(GL11.GL_DEPTH, 0, clearDepthCache);
+
+        psm.setDrawFramebuffer(prevDraw);
+    }
+
+    final int[] clearStencilCache = new int[1];
+    @Override
+    public void clearFramebufferStencil(int framebufferId, int stencil) {
+        int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+
+        psm.setDrawFramebuffer(framebufferId);
+
+        clearStencilCache[0] = stencil;
+        GL30.glClearBufferiv(GL11.GL_STENCIL, 0, clearStencilCache);
+
+        psm.setDrawFramebuffer(prevDraw);
+    }
+
+    @Override
+    public void clearFramebufferAll(int framebufferId, float red, float green, float blue, float alpha, double depth, int stencil) {
+        int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+
+        psm.setDrawFramebuffer(framebufferId);
+
+        clearColorCache[0] = red;
+        clearColorCache[1] = green;
+        clearColorCache[2] = blue;
+        clearColorCache[3] = alpha;
+        GL30.glClearBufferfv(GL11.GL_COLOR, 0, clearColorCache);
+        GL30.glClearBufferfi(GL30.GL_DEPTH_STENCIL, 0, (float) depth, stencil);
+
+        psm.setDrawFramebuffer(prevDraw);
+    }
+
     @Override
     public void bufferData(GpuBuffer buffer, long size) {
         buffer.bind();

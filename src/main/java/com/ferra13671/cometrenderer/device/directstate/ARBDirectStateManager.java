@@ -7,6 +7,7 @@ import com.ferra13671.cometrenderer.texture.ColorMode;
 import com.ferra13671.cometrenderer.texture.GLTex;
 import org.lwjgl.opengl.ARBDirectStateAccess;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 import java.nio.ByteBuffer;
 
@@ -63,6 +64,40 @@ public class ARBDirectStateManager implements DirectStateManager {
         );
 
         CometRenderer.getDevice().getPipelineStateManager().setFramebuffer(dstFramebufferId);
+    }
+
+    final float[] clearColorCache = new float[4];
+    @Override
+    public void clearFramebufferColor(int framebufferId, float red, float green, float blue, float alpha) {
+        clearColorCache[0] = red;
+        clearColorCache[1] = green;
+        clearColorCache[2] = blue;
+        clearColorCache[3] = alpha;
+        ARBDirectStateAccess.glClearNamedFramebufferfv(framebufferId, GL11.GL_COLOR, 0, clearColorCache);
+    }
+
+    final float[] clearDepthCache = new float[1];
+    @Override
+    public void clearFramebufferDepth(int framebufferId, double depth) {
+        clearDepthCache[0] = (float) depth;
+        ARBDirectStateAccess.glClearNamedFramebufferfv(framebufferId, GL11.GL_DEPTH, 0, clearDepthCache);
+    }
+
+    final int[] clearStencilCache = new int[1];
+    @Override
+    public void clearFramebufferStencil(int framebufferId, int stencil) {
+        clearStencilCache[0] = stencil;
+        ARBDirectStateAccess.glClearNamedFramebufferiv(framebufferId, GL11.GL_STENCIL, 0, clearStencilCache);
+    }
+
+    @Override
+    public void clearFramebufferAll(int framebufferId, float red, float green, float blue, float alpha, double depth, int stencil) {
+        clearColorCache[0] = red;
+        clearColorCache[1] = green;
+        clearColorCache[2] = blue;
+        clearColorCache[3] = alpha;
+        ARBDirectStateAccess.glClearNamedFramebufferfv(framebufferId, GL11.GL_COLOR, 0, clearColorCache);
+        ARBDirectStateAccess.glClearNamedFramebufferfi(framebufferId, GL30.GL_DEPTH_STENCIL, 0, (float) depth, stencil);
     }
 
     @Override

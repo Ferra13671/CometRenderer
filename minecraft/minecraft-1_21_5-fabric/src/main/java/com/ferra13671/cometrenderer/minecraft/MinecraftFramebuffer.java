@@ -7,17 +7,16 @@ import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import org.lwjgl.opengl.GL11;
 
 import java.awt.*;
 
 public class MinecraftFramebuffer implements Framebuffer {
     private final RenderTarget framebuffer;
-    private final Color clearColor;
+    private final RenderColor clearColor;
     private final double clearDepth;
     private final int clearStencil;
 
-    public MinecraftFramebuffer(RenderTarget framebuffer, Color clearColor, double clearDepth, int clearStencil) {
+    public MinecraftFramebuffer(RenderTarget framebuffer, RenderColor clearColor, double clearDepth, int clearStencil) {
         this.framebuffer = framebuffer;
         this.clearColor = clearColor;
         this.clearDepth = clearDepth;
@@ -119,29 +118,46 @@ public class MinecraftFramebuffer implements Framebuffer {
 
     @Override
     public void clearColor() {
-        RenderSystem.getDevice().createCommandEncoder().clearColorTexture(this.framebuffer.getColorTexture(), this.clearColor.getRGB());
+        CometRenderer.getDevice().getDirectStateManager().clearFramebufferColor(
+                getId(),
+                this.clearColor.getColor()[0],
+                this.clearColor.getColor()[1],
+                this.clearColor.getColor()[2],
+                this.clearColor.getColor()[3]
+        );
     }
 
     @Override
     public void clearDepth() {
         if (this.framebuffer.useDepth) {
-            bind(false);
-            GL11.glClearDepth(this.clearDepth);
-            GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+            CometRenderer.getDevice().getDirectStateManager().clearFramebufferDepth(
+                    getId(),
+                    this.clearDepth
+            );
         }
     }
 
     @Override
     public void clearStencil() {
-        bind(false);
-        GL11.glClearStencil(this.clearStencil);
-        GL11.glClear(GL11.GL_STENCIL_BUFFER_BIT);
+        if (this.framebuffer.useDepth) {
+            CometRenderer.getDevice().getDirectStateManager().clearFramebufferStencil(
+                    getId(),
+                    this.clearStencil
+            );
+        }
     }
 
     @Override
     public void clearAll() {
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.framebuffer.getColorTexture(), this.clearColor.getRGB(), this.framebuffer.getDepthTexture(), this.clearDepth);
-        clearStencil();
+        CometRenderer.getDevice().getDirectStateManager().clearFramebufferAll(
+                getId(),
+                this.clearColor.getColor()[0],
+                this.clearColor.getColor()[1],
+                this.clearColor.getColor()[2],
+                this.clearColor.getColor()[3],
+                this.clearDepth,
+                this.clearStencil
+        );
     }
 
     @Override

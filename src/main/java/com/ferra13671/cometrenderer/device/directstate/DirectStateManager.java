@@ -34,6 +34,14 @@ public interface DirectStateManager {
             int mask, int filter
     );
 
+    void clearFramebufferColor(int framebufferId, float red, float green, float blue, float alpha);
+
+    void clearFramebufferDepth(int framebufferId, double depth);
+
+    void clearFramebufferStencil(int framebufferId, int stencil);
+
+    void clearFramebufferAll(int framebufferId, float red, float green, float blue, float alpha, double depth, int stencil);
+
     void bufferData(GpuBuffer buffer, long size);
 
     void bufferData(GpuBuffer buffer, ByteBuffer data);

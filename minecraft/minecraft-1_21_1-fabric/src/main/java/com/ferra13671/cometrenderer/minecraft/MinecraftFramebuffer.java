@@ -3,7 +3,6 @@ package com.ferra13671.cometrenderer.minecraft;
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.buffer.framebuffer.Framebuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import org.lwjgl.opengl.GL11;
 
 public class MinecraftFramebuffer implements Framebuffer {
     private final RenderTarget framebuffer;
@@ -111,42 +110,46 @@ public class MinecraftFramebuffer implements Framebuffer {
 
     @Override
     public void clearColor() {
-        bind(false);
-
-        CometRenderer.getDevice().getPipelineStateManager().setClearColor(
+        CometRenderer.getDevice().getDirectStateManager().clearFramebufferColor(
+                getId(),
                 this.clearColor.getColor()[0],
                 this.clearColor.getColor()[1],
                 this.clearColor.getColor()[2],
                 this.clearColor.getColor()[3]
         );
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
     }
 
     @Override
     public void clearDepth() {
         if (this.framebuffer.useDepth) {
-            bind(false);
-
-            CometRenderer.getDevice().getPipelineStateManager().setClearDepth(this.clearDepth);
-            GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+            CometRenderer.getDevice().getDirectStateManager().clearFramebufferDepth(
+                    getId(),
+                    this.clearDepth
+            );
         }
     }
 
     @Override
     public void clearStencil() {
         if (this.framebuffer.useDepth) {
-            bind(false);
-
-            CometRenderer.getDevice().getPipelineStateManager().setClearStencil(this.clearStencil);
-            GL11.glClear(GL11.GL_STENCIL_BUFFER_BIT);
+            CometRenderer.getDevice().getDirectStateManager().clearFramebufferStencil(
+                    getId(),
+                    this.clearStencil
+            );
         }
     }
 
     @Override
     public void clearAll() {
-        clearColor();
-        clearDepth();
-        clearStencil();
+        CometRenderer.getDevice().getDirectStateManager().clearFramebufferAll(
+                getId(),
+                this.clearColor.getColor()[0],
+                this.clearColor.getColor()[1],
+                this.clearColor.getColor()[2],
+                this.clearColor.getColor()[3],
+                this.clearDepth,
+                this.clearStencil
+        );
     }
 
     @Override
