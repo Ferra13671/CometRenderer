@@ -75,6 +75,7 @@ public final class IndexBufferGenerator implements Closeable {
 		if (this.indexBuffer != null) {
 			this.indexBuffer.close();
 			this.indexBuffer = null;
+			this.size = 0;
 		}
 	}
 
