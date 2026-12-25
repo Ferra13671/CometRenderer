@@ -49,7 +49,10 @@ public class Allocator implements IAllocator {
     public ByteBuffer getBuffer() {
         assertClosed();
 
-        this.cachedBuffer.limit((int) this.offset);
+        this.cachedBuffer
+                .position(0)
+                .limit((int) this.offset);
+
         return this.cachedBuffer;
     }
 
