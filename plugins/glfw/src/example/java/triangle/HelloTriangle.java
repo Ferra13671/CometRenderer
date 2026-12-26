@@ -55,7 +55,7 @@ public class HelloTriangle {
 
     public void main(String[] args) {
         CometGLFW.init(
-                WindowHints.builder().debugContext(true).build(),
+                WindowHints.DEFAULT,
                 FullScreenSwitchCombination.F11
         );
         CometRenderer.init(Config.DEFAULT);

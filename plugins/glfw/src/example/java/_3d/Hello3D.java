@@ -11,6 +11,10 @@ import lombok.experimental.UtilityClass;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL33;
+
+import java.util.Arrays;
 
 @UtilityClass
 public class Hello3D {
@@ -29,22 +33,37 @@ public class Hello3D {
     public final MouseListener mouseListener = new MouseListener();
     public final TickTimer tickTimer = new TickTimer();
 
-    public long lastRenderTime = System.currentTimeMillis();
+    private static final int WARMUP_FRAMES = 1200;
+    private static final int SAMPLE_CAPACITY = 2048;
+    private static final int QUERY_RING_SIZE = 4;
 
-    int fps = 0;
-    long lastSecond = System.currentTimeMillis();
+    private int totalFrames = 0;
+    private int sampleCount = 0;
+    private int windowFramesThisSecond = 0;
+    private final long[] cpuSamplesNs = new long[SAMPLE_CAPACITY];
+    private final long[] gpuSamplesNs = new long[SAMPLE_CAPACITY];
+    private long lastReportTimeNs = System.nanoTime();
+
+    private final int[] gpuQueryIds = new int[QUERY_RING_SIZE];
+    private int queryWriteIndex = 0;
+    private int queriesInFlight = 0;
+
+
     public void main(String[] args) {
         CometGLFW.init(
-                WindowHints.builder().debugContext(true).build(),
+                WindowHints.DEFAULT,
                 FullScreenSwitchCombination.F11
         );
         CometRenderer.init(Config.DEFAULT);
 
         createTextures();
         createPrograms();
+        World.init();
+
+        GL15.glGenQueries(gpuQueryIds);
 
         Window window = CometGLFW.getWindow();
-        window.setTitle("Hello 3D");
+        window.setTitle("Hello 3D Benchmark");
         window.setVisible(true);
         window.setCursorMode(CursorMode.Disabled);
         window.setSize(1200, 700);
@@ -57,27 +76,98 @@ public class Hello3D {
         window.setMousePosCallback(mouseListener);
         window.setFramebufferSizeCallback((width, height) -> mouseListener.reset());
 
-        System.out.println(CometRenderer.getRegistry().get(CometTags.VENDOR));
+        System.out.println("Vendor: " + CometRenderer.getRegistry().get(CometTags.VENDOR));
+        System.out.println("Warming up JIT & GPU (" + WARMUP_FRAMES + " frames)...");
+
         window.setLoopCallback(() -> {
             if (tickTimer.shouldTick()) {
                 tickMovement(window);
                 tickTimer.reset();
             }
 
-            World.render();
-
-            lastRenderTime = System.currentTimeMillis();
-
-            fps++;
-            if (System.currentTimeMillis() - lastSecond > 1000) {
-                lastSecond = System.currentTimeMillis();
-                System.out.println(fps);
-                fps = 0;
+            long completedGpuNs = 0;
+            if (queriesInFlight == QUERY_RING_SIZE) {
+                int oldestQuery = gpuQueryIds[queryWriteIndex];
+                if (GL15.glGetQueryObjecti(oldestQuery, GL15.GL_QUERY_RESULT_AVAILABLE) == 1) {
+                    completedGpuNs = GL33.glGetQueryObjectui64(oldestQuery, GL15.GL_QUERY_RESULT);
+                    queriesInFlight--;
+                }
             }
+
+            boolean startedQuery = false;
+            int currentQuery = gpuQueryIds[queryWriteIndex];
+            if (queriesInFlight < QUERY_RING_SIZE) {
+                GL15.glBeginQuery(GL33.GL_TIME_ELAPSED, currentQuery);
+                startedQuery = true;
+            }
+
+            long cpuStartNs = System.nanoTime();
+            World.render();
+            long cpuElapsedNs = System.nanoTime() - cpuStartNs;
+
+            if (startedQuery) {
+                GL15.glEndQuery(GL33.GL_TIME_ELAPSED);
+                queryWriteIndex = (queryWriteIndex + 1) % QUERY_RING_SIZE;
+                queriesInFlight++;
+            }
+
+            totalFrames++;
+
+            if (totalFrames == WARMUP_FRAMES) {
+                System.gc();
+                lastReportTimeNs = System.nanoTime();
+                System.out.println("Benchmark started!");
+                return;
+            }
+
+            if (totalFrames > WARMUP_FRAMES) {
+                windowFramesThisSecond++;
+                if (sampleCount < SAMPLE_CAPACITY) {
+                    cpuSamplesNs[sampleCount] = cpuElapsedNs;
+                    if (completedGpuNs > 0) {
+                        gpuSamplesNs[sampleCount] = completedGpuNs;
+                    }
+                    sampleCount++;
+                }
+
+                long nowNs = System.nanoTime();
+                long elapsedSinceReportNs = nowNs - lastReportTimeNs;
+                if (elapsedSinceReportNs >= 1_000_000_000L && sampleCount > 0) {
+                    printStats(elapsedSinceReportNs);
+                    sampleCount = 0;
+                    windowFramesThisSecond = 0;
+                    lastReportTimeNs = nowNs;
+                }
+            }
+
         });
 
         window.loop();
+
+        GL15.glDeleteQueries(gpuQueryIds);
+
     }
+
+    private void printStats(long elapsedNs) {
+        long[] cpuCopy = Arrays.copyOf(cpuSamplesNs, sampleCount);
+        Arrays.sort(cpuCopy);
+        double cpuMedianMs = cpuCopy[sampleCount / 2] / 1_000_000.0;
+        double cpuP99Ms = cpuCopy[(int) (sampleCount * 0.99)] / 1_000_000.0;
+        double libMaxFps = cpuMedianMs > 0 ? 1000.0 / cpuMedianMs : 0.0;
+
+        long[] gpuValid = Arrays.stream(gpuSamplesNs, 0, sampleCount).filter(v -> v > 0).sorted().toArray();
+        double gpuMedianMs = gpuValid.length > 0 ? gpuValid[gpuValid.length / 2] / 1_000_000.0 : 0.0;
+        double gpuP99Ms = gpuValid.length > 0 ? gpuValid[(int) (gpuValid.length * 0.99)] / 1_000_000.0 : 0.0;
+        double gpuMaxFps = gpuMedianMs > 0 ? 1000.0 / gpuMedianMs : 0.0;
+
+        double actualWindowFps = windowFramesThisSecond / (elapsedNs / 1_000_000_000.0);
+
+        System.out.printf(
+                "Window FPS: %6.1f | Lib (CPU): %6.1f FPS (%.3f ms, P99: %.3f ms) | GPU: %6.1f FPS (%.3f ms, P99: %.3f ms)%n",
+                actualWindowFps, libMaxFps, cpuMedianMs, cpuP99Ms, gpuMaxFps, gpuMedianMs, gpuP99Ms
+        );
+    }
+
 
     void tickMovement(Window window) {
         float xDelta = 0, yDelta = 0, zDelta = 0;
@@ -90,7 +180,6 @@ public class Hello3D {
         zDelta -= window.isPressedKey(GLFW.GLFW_KEY_A) ? 1 : 0;
 
         if (xDelta != 0 || yDelta != 0 || zDelta != 0) {
-            //какашка
             Vector3f delta = camera.getLookVector(camera.getRotation().x(), 0).mul(xDelta).add(
                     camera.getLookVector(camera.getRotation().x() - 90f, 0).mul(zDelta)
             ).add(0, yDelta, 0).mul(1f / tickTimer.getTickDelay());
@@ -125,25 +214,19 @@ public class Hello3D {
     void createPrograms() {
         Shaders shaders = new Shaders();
 
-        positionProgram = GLProgram.builder(
-                CometRenderer.getColorSnippet()
-        )
+        positionProgram = GLProgram.builder(CometRenderer.getColorSnippet())
                 .name("position")
                 .shader(shaders.positionVertex)
                 .shader(shaders.positionFragment)
                 .build();
 
-        defaultMaterialProgram = GLProgram.builder(
-                CometRenderer.getColorSnippet()
-        )
+        defaultMaterialProgram = GLProgram.builder(CometRenderer.getColorSnippet())
                 .name("default_material")
                 .shader(shaders.defaultMaterialVertex)
                 .shader(shaders.defaultMaterialFragment)
                 .build();
 
-        instancedMaterialProgram = GLProgram.builder(
-                        CometRenderer.getColorSnippet()
-                )
+        instancedMaterialProgram = GLProgram.builder(CometRenderer.getColorSnippet())
                 .name("instanced_material")
                 .shader(shaders.instancedMaterialVertex)
                 .shader(shaders.defaultMaterialFragment)
