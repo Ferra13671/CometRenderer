@@ -18,7 +18,6 @@ import com.ferra13671.cometrenderer.minecraft.batch.impl.RoundedBlurBatch;
 import com.ferra13671.cometrenderer.minecraft.blur.BlurConfig;
 import com.ferra13671.cometrenderer.texture.loader.TextureLoader;
 import com.ferra13671.cometrenderer.minecraft.font.FontInfo;
-import com.mojang.blaze3d.vertex.MeshData;
 import org.joml.Vector2f;
 import org.joml.Vector4f;
 
@@ -63,13 +62,13 @@ public final class UIRenderTest {
                 .build();
     }
 
-    public static void draw(UnitBindable[] cobblestoneBindable, MeshData minecraftPositionBuffer) {
+    public static void draw(UnitBindable[] cobblestoneBindable, Runnable drawMinecraftMeshRunnable) {
         blurProvider.blurFrame();
         liquidGlassBlurProvider.blurFrame();
         framebufferCapturer.capture(CRM.getMainFramebuffer());
         CRM.getMainFramebuffer().bind(true);
 
-        drawMinecraftBuffer(minecraftPositionBuffer);
+        drawMinecraftBuffer(drawMinecraftMeshRunnable);
         drawMultiColorRect();
         drawTextures(cobblestoneBindable);
         drawRoundedRects();
@@ -79,14 +78,14 @@ public final class UIRenderTest {
         drawLiquidGlass();
     }
 
-    private static void drawMinecraftBuffer(MeshData meshData) {
+    private static void drawMinecraftBuffer(Runnable drawMinecraftMeshRunnable) {
         try(var scope = CometRenderer.getShaderColor().scoped(RenderColor.of(Color.RED).toVector4f())) {
             CometRenderer.setCurrentProgram(CRM.getPrograms().POSITION);
 
             CometRenderer.applyShaderColorUniform();
             CRM.applyMatrixUniform();
 
-            MinecraftEXT.draw(meshData);
+            drawMinecraftMeshRunnable.run();
         }
     }
 

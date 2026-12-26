@@ -33,8 +33,6 @@ public class GameRendererMixin {
 
         Matrix4f rotationMatrix = this.gameRenderState.levelRenderState.cameraRenderState.viewRotationMatrix;
         CometRenderer.setDefaultBlend();
-        // After LevelRenderer.render, vanilla 26.4 leaves face culling disabled (e.g. its fullscreen blit passes),
-        // while older versions left it enabled. CRM meshes rely on back-face culling for correct transparency.
         CometRenderer.enableCullFace();
         CRM.getMainFramebuffer().bind(true);
         RenderSystem.getModelViewStack().pushMatrix().mul(rotationMatrix);

@@ -29,6 +29,8 @@ import java.awt.*;
 
 public class CRMController extends AbstractCRMController {
     @Getter
+    private final VertexArrayCache vertexArrayCache;
+    @Getter
     private final FrameBufferCache frameBufferCache;
     @Getter
     private final DirectStateAccess directStateAccess;
@@ -37,6 +39,8 @@ public class CRMController extends AbstractCRMController {
 
     CRMController() {
         GlDevice device = (GlDevice) ((IGpuDevice) RenderSystem.getDevice()).crm$$$getBackend();
+
+        this.vertexArrayCache = VertexArrayCache.create();
         this.frameBufferCache = device.frameBufferCache();
         this.directStateAccess = device.directStateAccess();
 

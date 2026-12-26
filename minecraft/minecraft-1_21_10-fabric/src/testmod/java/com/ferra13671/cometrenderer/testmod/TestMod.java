@@ -31,7 +31,10 @@ public class TestMod implements PreLaunchEntrypoint, Mc {
                     MinecraftEXT.getTextureSampler(Minecraft.getInstance().getTextureManager().getTexture(
                         ResourceLocation.fromNamespaceAndPath("minecraft", "textures/block/cobblestone.png")
                     )),
-                    createMinecraftTestBuffer(50, 50, 100, 100)
+                    () -> MinecraftEXT.draw(
+                            createMinecraftTestBuffer(50, 50, 100, 100),
+                            DefaultVertexFormat.POSITION
+                    )
             );
             instance.restoreUIMatrix();
         });

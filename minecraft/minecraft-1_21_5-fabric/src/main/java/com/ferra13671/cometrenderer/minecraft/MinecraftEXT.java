@@ -1,6 +1,7 @@
 package com.ferra13671.cometrenderer.minecraft;
 
 import com.ferra13671.cometrenderer.CometRenderer;
+import com.ferra13671.cometrenderer.buffer.BufferTarget;
 import com.ferra13671.cometrenderer.glsl.uniform.uniforms.buffer.bindable.UBOBindable;
 import com.ferra13671.cometrenderer.glsl.uniform.uniforms.buffer.bindable.UBOBindableBase;
 import com.ferra13671.cometrenderer.glsl.uniform.uniforms.buffer.bindable.UBOBindableRange;
@@ -27,26 +28,29 @@ import org.lwjgl.opengl.GL15;
 @UtilityClass
 public class MinecraftEXT {
 
-    public void draw(MeshData meshData) {
-        draw(meshData, true);
+    public void draw(MeshData meshData, VertexFormat vertexFormat) {
+        draw(meshData, vertexFormat, true);
     }
 
-    public void draw(MeshData meshData, boolean close) {
+    public void draw(MeshData meshData, VertexFormat vertexFormat, boolean close) {
         CometRenderer.getCurrentProgram().bind();
 
         MeshData.DrawState drawState = meshData.drawState();
         if (drawState.indexCount() > 0) {
             RenderSystem.AutoStorageIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(drawState.mode());
 
-            GpuBuffer vertexBuffer = drawState.format().uploadImmediateVertexBuffer(meshData.vertexBuffer());
+            GpuBuffer vertexBuffer = vertexFormat.uploadImmediateVertexBuffer(meshData.vertexBuffer());
             GpuBuffer indexBuffer = shapeIndexBuffer.getBuffer(drawState.indexCount());
             VertexFormat.IndexType indexType = shapeIndexBuffer.type();
 
             ((GlDevice) RenderSystem.getDevice()).vertexArrayCache().bindVertexArray(
-                    drawState.format(),
+                    vertexFormat,
                     (GlBuffer) vertexBuffer
             );
-            GL15.glBindBuffer(GlConst.GL_ELEMENT_ARRAY_BUFFER, ((IGlBuffer) indexBuffer)._getHandle());
+            CometRenderer.getDevice().getPipelineStateManager().bindBuffer(
+                    BufferTarget.ELEMENT_ARRAY_BUFFER,
+                    ((IGlBuffer) indexBuffer)._getHandle()
+            );
 
             GL11.glDrawElements(
                     GlConst.toGl(drawState.mode()),
