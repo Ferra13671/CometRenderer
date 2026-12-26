@@ -2,3 +2,5 @@ accessWidener v1 official
 
 accessible class com/mojang/blaze3d/opengl/GlDevice
 accessible class com/mojang/blaze3d/opengl/GlCommandEncoder
+accessible class net/minecraft/client/renderer/state/gui/GuiRenderState$Node
+accessible class net/minecraft/client/gui/render/GuiRenderer$MeshToDraw

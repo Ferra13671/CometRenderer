@@ -2,14 +2,15 @@ package com.ferra13671.cometrenderer.minecraft.mixins;
 
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.minecraft.CRM;
-import com.ferra13671.cometrenderer.minecraft.event.RenderHudCallback;
+import com.ferra13671.cometrenderer.minecraft.CRMMarkRenderState;
 import com.ferra13671.cometrenderer.minecraft.event.RenderWorldCallback;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.state.GameRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.joml.Matrix4fc;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,16 +26,17 @@ public class GameRendererMixin {
     @Final
     private Minecraft minecraft;
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = At.Shift.BEFORE))
-    public void modifyRenderBeforeGui(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo ci) {
-        if (minecraft.player == null)
-            return;
+    @Shadow
+    @Final
+    private GameRenderState gameRenderState;
 
-        GlStateManager._disableDepthTest();
-        CometRenderer.setDefaultBlend();
-        CRM.getMainFramebuffer().bind(true);
+    @Inject(method = "extractGui", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", shift = At.Shift.AFTER))
+    public void modifyExtractAfterGui(DeltaTracker deltaTracker, boolean shouldRenderLevel, boolean resourcesLoaded, CallbackInfo ci) {
+        GuiRenderState renderState = this.gameRenderState.guiRenderState;
 
-        RenderHudCallback.EVENT.invoker().onRenderHud();
+        renderState.nextStratum();
+        renderState.addGuiElement(new CRMMarkRenderState());
+        renderState.nextStratum();
     }
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderLevel(Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Lnet/minecraft/client/DeltaTracker;ZLnet/minecraft/client/renderer/state/level/CameraRenderState;Lorg/joml/Matrix4fc;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;ZLnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;)V", shift = At.Shift.AFTER))

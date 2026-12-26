@@ -16,6 +16,7 @@
     "IGpuDevice",
     "IRenderTarget",
     "IrisRenderTargetsMixin",
+    "MixinGuiRenderer",
     "RenderSystemMixin"
   ],
   "injectors": {

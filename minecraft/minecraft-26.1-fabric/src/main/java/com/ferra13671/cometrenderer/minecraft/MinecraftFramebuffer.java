@@ -5,10 +5,12 @@ import com.ferra13671.cometrenderer.buffer.framebuffer.Framebuffer;
 import com.ferra13671.cometrenderer.minecraft.mixins.IRenderTarget;
 import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import lombok.Getter;
 
 import java.awt.*;
 
 public class MinecraftFramebuffer implements Framebuffer {
+    @Getter
     private final RenderTarget framebuffer;
     private final RenderColor clearColor;
     private final double clearDepth;

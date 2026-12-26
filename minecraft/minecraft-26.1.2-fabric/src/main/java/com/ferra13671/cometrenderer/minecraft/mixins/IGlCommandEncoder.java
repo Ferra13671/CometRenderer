@@ -2,6 +2,7 @@ package com.ferra13671.cometrenderer.minecraft.mixins;
 
 import com.mojang.blaze3d.opengl.GlCommandEncoder;
 import com.mojang.blaze3d.opengl.GlProgram;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -10,4 +11,7 @@ public interface IGlCommandEncoder {
 
     @Accessor("lastProgram")
     void crm$$$setLastProgram(GlProgram id);
+
+    @Accessor("lastPipeline")
+    void crm$$$setLastPipeline(RenderPipeline renderPipeline);
 }

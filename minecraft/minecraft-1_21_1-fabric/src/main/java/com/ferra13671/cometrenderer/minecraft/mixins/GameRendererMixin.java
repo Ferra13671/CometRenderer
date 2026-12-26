@@ -1,12 +1,12 @@
 package com.ferra13671.cometrenderer.minecraft.mixins;
 
 import com.ferra13671.cometrenderer.CometRenderer;
+import com.ferra13671.cometrenderer.buffer.framebuffer.Framebuffer;
 import com.ferra13671.cometrenderer.minecraft.CRM;
 import com.ferra13671.cometrenderer.minecraft.VAOState;
 import com.ferra13671.cometrenderer.minecraft.event.RenderHudCallback;
 import com.ferra13671.cometrenderer.minecraft.event.RenderWorldCallback;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -26,20 +26,24 @@ public class GameRendererMixin {
     @Final
     Minecraft minecraft;
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V", ordinal = 0, shift = At.Shift.AFTER))
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;clear(IZ)V", ordinal = 1, shift = At.Shift.AFTER))
     public void modifyRenderBeforeGui(DeltaTracker deltaTracker, boolean bl, CallbackInfo ci) {
         VAOState.save();
 
         if (minecraft.player == null)
             return;
 
-        GlStateManager._disableDepthTest();
+        CometRenderer.disableDepthTest();
         CometRenderer.setDefaultBlend();
-        CRM.getMainFramebuffer().bind(true);
+
+        Framebuffer mainFramebuffer = CRM.getMainFramebuffer();
+        mainFramebuffer.bind(true);
 
         RenderHudCallback.EVENT.invoker().onRenderHud();
 
         CometRenderer.disableBlend();
+
+        mainFramebuffer.clearDepth();
         VAOState.load();
     }
 
@@ -55,8 +59,8 @@ public class GameRendererMixin {
 
         RenderWorldCallback.EVENT.invoker().onRenderWorld();
 
-        GlStateManager._disableDepthTest();
-        GlStateManager._depthMask(true);
+        CometRenderer.disableDepthTest();
+        CometRenderer.getDevice().getPipelineStateManager().setDepthMask(true);
         RenderSystem.getModelViewStack().popMatrix();
     }
 }

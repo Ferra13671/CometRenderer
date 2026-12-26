@@ -98,7 +98,7 @@ public class CRMController extends AbstractCRMController {
 
     @Override
     protected Framebuffer createMainFramebuffer() {
-        return new MinecraftFramebuffer(Minecraft.getInstance().getMainRenderTarget(), RenderColor.TRANSLUCENT, 0, 0);
+        return new MinecraftFramebuffer(Minecraft.getInstance().getMainRenderTarget(), RenderColor.TRANSLUCENT, 1, 0);
     }
 
     @Override

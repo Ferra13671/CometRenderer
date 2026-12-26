@@ -33,6 +33,7 @@ public class TestMod implements PreLaunchEntrypoint, Mc {
                     )),
                     createMinecraftTestBuffer(50, 50, 100, 100)
             );
+            instance.restoreUIMatrix();
         });
         RenderWorldCallback.EVENT.register(this::renderBoxes);
     }

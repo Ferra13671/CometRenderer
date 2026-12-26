@@ -85,8 +85,10 @@ public class CRMPipelineStateManager extends UncachedPipelineStateManager {
     @Override
     public void setProgram(int programId) {
         CommandEncoderBackend enc = ((ICommandEncoder) RenderSystem.getDevice().createCommandEncoder()).crm$$$getBackend();
-        if (enc instanceof GlCommandEncoder)
+        if (enc instanceof GlCommandEncoder) {
             ((IGlCommandEncoder) enc).crm$$$setLastProgram(null);
+            ((IGlCommandEncoder) enc).crm$$$setLastPipeline(null);
+        }
         GL20.glUseProgram(programId);
     }
 
