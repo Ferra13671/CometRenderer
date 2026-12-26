@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ferra13671.cometrenderer.minecraft.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+  ],
+  "client": [
+    "GameRendererMixin",
+    "GuiMixin",
+    "IGlCommandEncoder",
+    "IGlStateManager",
+    "IGpuDevice",
+    "IMouseHandler",
+    "IRenderTarget",
+    "MixinGuiRenderer",
+    "PreferredGraphicsApiMixin",
+    "RenderSystemMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

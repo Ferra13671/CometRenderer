@@ -792,6 +792,7 @@ public class CometRenderer {
      * @param buildConsumer метод для добавления вершин в сборщик.
      * @return готовый меш или {@code null}, если в сборщике нет вершин.
      */
+    //TODO createMesh(int size, ...)
     @API(status = API.Status.STABLE, since = "1.7")
     public IMesh createMesh(DrawMode drawMode, VertexFormat vertexFormat, Consumer<IMeshBuilder> buildConsumer) {
         IMeshBuilder meshBuilder = Mesh.builder(drawMode, vertexFormat);
