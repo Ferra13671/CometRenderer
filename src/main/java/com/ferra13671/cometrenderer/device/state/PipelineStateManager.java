@@ -89,6 +89,24 @@ public interface PipelineStateManager {
     void bindSampler(int unit, int samplerId);
 
     @API(status = API.Status.INTERNAL, since = "3.1")
+    int getReadFramebuffer();
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    int getDrawFramebuffer();
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    int getSampler(int index);
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    void getColorMask(boolean[] dst);
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    boolean getDepthMask();
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
+    boolean getStencilMask();
+
+    @API(status = API.Status.INTERNAL, since = "3.1")
     void onProgramDeleted(int programId);
 
     @API(status = API.Status.INTERNAL, since = "3.1")

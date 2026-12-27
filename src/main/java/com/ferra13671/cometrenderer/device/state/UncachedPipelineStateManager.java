@@ -8,6 +8,8 @@ import com.ferra13671.cometrenderer.utils.blend.SrcFactor;
 import org.apiguardian.api.API;
 import org.lwjgl.opengl.*;
 
+import java.nio.ByteBuffer;
+
 @API(status = API.Status.INTERNAL, since = "3.1")
 public class UncachedPipelineStateManager implements PipelineStateManager {
 
@@ -201,32 +203,56 @@ public class UncachedPipelineStateManager implements PipelineStateManager {
     }
 
     @Override
-    public void onProgramDeleted(int programId) {
-
+    public int getReadFramebuffer() {
+        return GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
     }
 
     @Override
-    public void onBufferDeleted(int bufferId) {
-
+    public int getDrawFramebuffer() {
+        return GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
     }
 
     @Override
-    public void onTextureDeleted(int textureId) {
+    public int getSampler(int index) {
+        return GL30.glGetIntegeri(GL33.GL_SAMPLER_BINDING, index);
+    }
 
+    final ByteBuffer buff = ByteBuffer.allocateDirect(4);
+    @Override
+    public void getColorMask(boolean[] dst) {
+        GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, this.buff);
+
+        dst[0] = this.buff.get(0) != 0;
+        dst[1] = this.buff.get(1) != 0;
+        dst[2] = this.buff.get(2) != 0;
+        dst[3] = this.buff.get(3) != 0;
     }
 
     @Override
-    public void onSamplerDeleted(int samplerId) {
-
+    public boolean getDepthMask() {
+        return GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
     }
 
     @Override
-    public void onVertexArrayDeleted(int vaoId) {
-
+    public boolean getStencilMask() {
+        return GL11.glGetInteger(GL11.GL_STENCIL_WRITEMASK) == PipelineStateManagerImpl.STENCIL_MASK_ENABLED;
     }
 
     @Override
-    public void onFramebufferDeleted(int framebufferId) {
+    public void onProgramDeleted(int programId) {}
 
-    }
+    @Override
+    public void onBufferDeleted(int bufferId) {}
+
+    @Override
+    public void onTextureDeleted(int textureId) {}
+
+    @Override
+    public void onSamplerDeleted(int samplerId) {}
+
+    @Override
+    public void onVertexArrayDeleted(int vaoId) {}
+
+    @Override
+    public void onFramebufferDeleted(int framebufferId) {}
 }

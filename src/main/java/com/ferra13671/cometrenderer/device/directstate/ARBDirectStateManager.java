@@ -3,11 +3,11 @@ package com.ferra13671.cometrenderer.device.directstate;
 import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.buffer.GpuBuffer;
 import com.ferra13671.cometrenderer.buffer.framebuffer.Framebuffer;
+import com.ferra13671.cometrenderer.device.state.PipelineStateManager;
 import com.ferra13671.cometrenderer.texture.ColorMode;
 import com.ferra13671.cometrenderer.texture.GLTex;
 import org.lwjgl.opengl.ARBDirectStateAccess;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
 
 import java.nio.ByteBuffer;
 
@@ -67,37 +67,90 @@ public class ARBDirectStateManager implements DirectStateManager {
     }
 
     final float[] clearColorCache = new float[4];
+    final boolean[] colorMaskCache = new boolean[4];
     @Override
     public void clearFramebufferColor(int framebufferId, float red, float green, float blue, float alpha) {
-        clearColorCache[0] = red;
-        clearColorCache[1] = green;
-        clearColorCache[2] = blue;
-        clearColorCache[3] = alpha;
-        ARBDirectStateAccess.glClearNamedFramebufferfv(framebufferId, GL11.GL_COLOR, 0, clearColorCache);
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+
+        psm.getColorMask(this.colorMaskCache);
+
+        psm.setColorMask(true, true, true, true);
+
+        this.clearColorCache[0] = red;
+        this.clearColorCache[1] = green;
+        this.clearColorCache[2] = blue;
+        this.clearColorCache[3] = alpha;
+        ARBDirectStateAccess.glClearNamedFramebufferfv(framebufferId, GL11.GL_COLOR, 0, this.clearColorCache);
+
+        psm.setColorMask(
+                this.colorMaskCache[0],
+                this.colorMaskCache[1],
+                this.colorMaskCache[2],
+                this.colorMaskCache[3]
+        );
     }
 
     final float[] clearDepthCache = new float[1];
     @Override
     public void clearFramebufferDepth(int framebufferId, double depth) {
-        clearDepthCache[0] = (float) depth;
-        ARBDirectStateAccess.glClearNamedFramebufferfv(framebufferId, GL11.GL_DEPTH, 0, clearDepthCache);
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+
+        boolean depthMask = psm.getDepthMask();
+
+        psm.setDepthMask(true);
+
+        this.clearDepthCache[0] = (float) depth;
+        ARBDirectStateAccess.glClearNamedFramebufferfv(framebufferId, GL11.GL_DEPTH, 0, this.clearDepthCache);
+
+        psm.setDepthMask(depthMask);
     }
 
     final int[] clearStencilCache = new int[1];
     @Override
     public void clearFramebufferStencil(int framebufferId, int stencil) {
-        clearStencilCache[0] = stencil;
-        ARBDirectStateAccess.glClearNamedFramebufferiv(framebufferId, GL11.GL_STENCIL, 0, clearStencilCache);
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+
+        boolean stencilMask = psm.getStencilMask();
+
+        psm.setStencilMask(true);
+
+        this.clearStencilCache[0] = stencil;
+        ARBDirectStateAccess.glClearNamedFramebufferiv(framebufferId, GL11.GL_STENCIL, 0, this.clearStencilCache);
+
+        psm.setStencilMask(stencilMask);
     }
 
     @Override
     public void clearFramebufferAll(int framebufferId, float red, float green, float blue, float alpha, double depth, int stencil) {
-        clearColorCache[0] = red;
-        clearColorCache[1] = green;
-        clearColorCache[2] = blue;
-        clearColorCache[3] = alpha;
-        ARBDirectStateAccess.glClearNamedFramebufferfv(framebufferId, GL11.GL_COLOR, 0, clearColorCache);
-        ARBDirectStateAccess.glClearNamedFramebufferfi(framebufferId, GL30.GL_DEPTH_STENCIL, 0, (float) depth, stencil);
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+
+        psm.getColorMask(this.colorMaskCache);
+        boolean depthMask = psm.getDepthMask();
+        boolean stencilMask = psm.getStencilMask();
+
+        psm.setColorMask(true, true, true, true);
+        psm.setDepthMask(true);
+        psm.setStencilMask(true);
+
+        this.clearColorCache[0] = red;
+        this.clearColorCache[1] = green;
+        this.clearColorCache[2] = blue;
+        this.clearColorCache[3] = alpha;
+        this.clearDepthCache[0] = (float) depth;
+        this.clearStencilCache[0] = stencil;
+
+        ARBDirectStateAccess.glClearNamedFramebufferfv(framebufferId, GL11.GL_COLOR, 0, this.clearColorCache);
+        ARBDirectStateAccess.glClearNamedFramebufferfv(framebufferId, GL11.GL_DEPTH, 0, this.clearDepthCache);
+        ARBDirectStateAccess.glClearNamedFramebufferiv(framebufferId, GL11.GL_STENCIL, 0, this.clearStencilCache);
+
+        psm.setColorMask(
+                this.colorMaskCache[0],
+                this.colorMaskCache[1],
+                this.colorMaskCache[2],
+                this.colorMaskCache[3]
+        );
+        psm.setDepthMask(depthMask);
+        psm.setStencilMask(stencilMask);
     }
 
     @Override

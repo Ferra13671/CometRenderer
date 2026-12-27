@@ -15,7 +15,9 @@ import java.util.stream.IntStream;
 @API(status = API.Status.INTERNAL, since = "3.0")
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PipelineStateManagerImpl implements PipelineStateManager {
-    public static final int INVALID = -1;
+    public static final int STENCIL_MASK_ENABLED = 0xFF;
+    public static final int STENCIL_MASK_DISABLED = 0x00;
+    public static final int NULL = 0;
 
     boolean blend = false;
     boolean scissor = false;
@@ -57,16 +59,16 @@ public class PipelineStateManagerImpl implements PipelineStateManager {
     StencilOpAction stencilPassedDepthFailed = StencilOpAction.KEEP;
     StencilOpAction allPassed = StencilOpAction.KEEP;
 
-    int vaoId = INVALID;
-    final int[] boundBuffers = IntStream.generate(() -> INVALID).limit(BufferTarget.values().length).toArray();
+    int vaoId = NULL;
+    final int[] boundBuffers = IntStream.generate(() -> NULL).limit(BufferTarget.values().length).toArray();
 
-    int programId = INVALID;
-    int readFramebufferId = INVALID;
-    int drawFramebufferId = INVALID;
+    int programId = NULL;
+    int readFramebufferId = NULL;
+    int drawFramebufferId = NULL;
 
     int activeTextureUnit = 0;
-    final int[] boundTextures = IntStream.generate(() -> INVALID).limit(32).toArray();
-    final int[] boundSamplers = IntStream.generate(() -> INVALID).limit(32).toArray();
+    final int[] boundTextures = IntStream.generate(() -> NULL).limit(32).toArray();
+    final int[] boundSamplers = IntStream.generate(() -> NULL).limit(32).toArray();
 
     @Override
     public void bindBuffer(BufferTarget target, int bufferId) {
@@ -84,7 +86,7 @@ public class PipelineStateManagerImpl implements PipelineStateManager {
             GL30.glBindVertexArray(vaoId);
             this.vaoId = vaoId;
 
-            this.boundBuffers[BufferTarget.ELEMENT_ARRAY_BUFFER.ordinal()] = INVALID;
+            this.boundBuffers[BufferTarget.ELEMENT_ARRAY_BUFFER.ordinal()] = NULL;
         }
     }
 
@@ -261,9 +263,9 @@ public class PipelineStateManagerImpl implements PipelineStateManager {
     public void setStencilMask(boolean stencilMask) {
         if (this.stencilMask != stencilMask) {
             if (stencilMask)
-                GL11.glStencilMask(0xFF);
+                GL11.glStencilMask(STENCIL_MASK_ENABLED);
             else
-                GL11.glStencilMask(0x00);
+                GL11.glStencilMask(STENCIL_MASK_DISABLED);
 
             this.stencilMask = stencilMask;
         }
@@ -439,45 +441,78 @@ public class PipelineStateManagerImpl implements PipelineStateManager {
     }
 
     @Override
+    public int getReadFramebuffer() {
+        return this.readFramebufferId;
+    }
+
+    @Override
+    public int getDrawFramebuffer() {
+        return this.drawFramebufferId;
+    }
+
+    @Override
+    public int getSampler(int index) {
+        return this.boundSamplers[index];
+    }
+
+    @Override
+    public void getColorMask(boolean[] dst) {
+        dst[0] = this.colorMask[0];
+        dst[1] = this.colorMask[1];
+        dst[2] = this.colorMask[2];
+        dst[3] = this.colorMask[3];
+    }
+
+    @Override
+    public boolean getDepthMask() {
+        return this.depthMask;
+    }
+
+    @Override
+    public boolean getStencilMask() {
+        return this.stencilMask;
+    }
+
+    @Override
     public void onProgramDeleted(int programId) {
         if (this.programId == programId)
-            this.programId = INVALID;
+            this.programId = NULL;
     }
 
     @Override
     public void onBufferDeleted(int bufferId) {
         for (int i = 0; i < this.boundBuffers.length; i++)
             if (this.boundBuffers[i] == bufferId)
-                this.boundBuffers[i] = INVALID;
+                this.boundBuffers[i] = NULL;
     }
 
     @Override
     public void onTextureDeleted(int textureId) {
         for (int i = 0; i < this.boundTextures.length; i++)
             if (this.boundTextures[i] == textureId)
-                this.boundTextures[i] = INVALID;
+                this.boundTextures[i] = NULL;
     }
 
     @Override
     public void onSamplerDeleted(int samplerId) {
         for (int i = 0; i < this.boundSamplers.length; i++)
             if (this.boundSamplers[i] == samplerId)
-                this.boundSamplers[i] = INVALID;
+                this.boundSamplers[i] = NULL;
     }
 
     @Override
     public void onVertexArrayDeleted(int vaoId) {
         if (this.vaoId == vaoId) {
-            this.vaoId = INVALID;
-            this.boundBuffers[BufferTarget.ELEMENT_ARRAY_BUFFER.ordinal()] = INVALID;
+            this.vaoId = NULL;
+            this.boundBuffers[BufferTarget.ELEMENT_ARRAY_BUFFER.ordinal()] = NULL;
         }
     }
 
     @Override
     public void onFramebufferDeleted(int framebufferId) {
         if (this.readFramebufferId == framebufferId)
-            this.readFramebufferId = INVALID;
+            this.readFramebufferId = NULL;
         if (this.drawFramebufferId == framebufferId)
-            this.drawFramebufferId = INVALID;
+            this.drawFramebufferId = NULL;
     }
 }
