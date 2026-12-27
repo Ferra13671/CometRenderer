@@ -27,6 +27,11 @@ public class CRMInstance {
     }
 
     public void pushScissor(ScissorRect scissorRect) {
-        CometRenderer.getScissorStack().push(CRM.fixScissorRect(scissorRect, this.scaleGetter.get()));
+        CometRenderer.getScissorStack().push(fixScissorRect(scissorRect));
+    }
+
+    @API(status = API.Status.MAINTAINED, since = "3.1")
+    public ScissorRect fixScissorRect(ScissorRect scissorRect) {
+        return CRM.fixScissorRect(scissorRect, this.scaleGetter.get());
     }
 }
