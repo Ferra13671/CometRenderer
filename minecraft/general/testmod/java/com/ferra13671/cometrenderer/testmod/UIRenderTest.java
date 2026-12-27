@@ -20,6 +20,9 @@ import com.ferra13671.cometrenderer.texture.loader.TextureLoader;
 import com.ferra13671.cometrenderer.minecraft.font.FontInfo;
 import org.joml.Vector2f;
 import org.joml.Vector4f;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL43;
+import org.lwjgl.opengl.GLDebugMessageCallback;
 
 import java.awt.*;
 

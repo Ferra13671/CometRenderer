@@ -3,4 +3,6 @@ accessWidener v1 official
 accessible class com/mojang/renderpearl/backend/opengl/GlDevice
 accessible class com/mojang/renderpearl/backend/opengl/GlCommandEncoder
 accessible class com/mojang/renderpearl/backend/opengl/GlSampler
+accessible class com/mojang/renderpearl/backend/opengl/DirectStateAccess$Core
+accessible class com/mojang/renderpearl/backend/opengl/DirectStateAccess$Emulated
 accessible class net/minecraft/client/gui/render/GuiRenderer$Draw

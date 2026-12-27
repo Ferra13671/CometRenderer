@@ -6,7 +6,11 @@
   "mixins": [
   ],
   "client": [
+    "DirectStateAccess$CoreMixin",
+    "DirectStateAccessEmulatedMixin",
     "GameRendererMixin",
+    "GlConstMixin",
+    "GpuFormatMixin",
     "GuiMixin",
     "IGlCommandEncoder",
     "IGlStateManager",
