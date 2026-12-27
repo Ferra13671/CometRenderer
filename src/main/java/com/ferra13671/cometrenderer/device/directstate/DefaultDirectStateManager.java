@@ -7,6 +7,7 @@ import com.ferra13671.cometrenderer.device.state.PipelineStateManager;
 import com.ferra13671.cometrenderer.texture.ColorMode;
 import com.ferra13671.cometrenderer.texture.GLTex;
 import org.lwjgl.opengl.*;
+import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
 
@@ -71,8 +72,10 @@ public class DefaultDirectStateManager implements DirectStateManager {
 
     @Override
     public void blitFramebuffer(int srcFramebufferId, int dstFramebufferId, int srcX, int srcY, int srcWidth, int srcHeight, int dstX, int dstY, int dstWidth, int dstHeight, int mask, int filter) {
-        CometRenderer.getDevice().getPipelineStateManager().setReadFramebuffer(srcFramebufferId);
-        CometRenderer.getDevice().getPipelineStateManager().setDrawFramebuffer(dstFramebufferId);
+        PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
+
+        psm.setReadFramebuffer(srcFramebufferId);
+        psm.setDrawFramebuffer(dstFramebufferId);
 
         GL30.glBlitFramebuffer(
                 srcX, srcY, srcWidth, srcHeight,
@@ -80,17 +83,20 @@ public class DefaultDirectStateManager implements DirectStateManager {
                 mask, filter
         );
 
-        CometRenderer.getDevice().getPipelineStateManager().setFramebuffer(dstFramebufferId);
+        psm.setFramebuffer(dstFramebufferId);
     }
 
     final float[] clearColorCache = new float[4];
+    final ByteBuffer colorMaskCache = MemoryUtil.memCalloc(4);
     @Override
     public void clearFramebufferColor(int framebufferId, float red, float green, float blue, float alpha) {
+        GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, colorMaskCache);
         int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
 
         PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
 
         psm.setDrawFramebuffer(framebufferId);
+        psm.setColorMask(true, true, true, true);
 
         clearColorCache[0] = red;
         clearColorCache[1] = green;
@@ -99,45 +105,63 @@ public class DefaultDirectStateManager implements DirectStateManager {
         GL30.glClearBufferfv(GL11.GL_COLOR, 0, clearColorCache);
 
         psm.setDrawFramebuffer(prevDraw);
+        psm.setColorMask(
+                colorMaskCache.get(0) != 0,
+                colorMaskCache.get(1) != 0,
+                colorMaskCache.get(2) != 0,
+                colorMaskCache.get(3) != 0
+        );
     }
 
     final float[] clearDepthCache = new float[1];
     @Override
     public void clearFramebufferDepth(int framebufferId, double depth) {
+        boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
 
         PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
 
         psm.setDrawFramebuffer(framebufferId);
+        psm.setDepthMask(true);
 
         clearDepthCache[0] = (float) depth;
         GL30.glClearBufferfv(GL11.GL_DEPTH, 0, clearDepthCache);
 
         psm.setDrawFramebuffer(prevDraw);
+        psm.setDepthMask(depthMask);
     }
 
     final int[] clearStencilCache = new int[1];
     @Override
     public void clearFramebufferStencil(int framebufferId, int stencil) {
+        int stencilMask = GL11.glGetInteger(GL11.GL_STENCIL_WRITEMASK);
         int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
 
         PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
 
         psm.setDrawFramebuffer(framebufferId);
+        psm.setStencilMask(true);
 
         clearStencilCache[0] = stencil;
         GL30.glClearBufferiv(GL11.GL_STENCIL, 0, clearStencilCache);
 
         psm.setDrawFramebuffer(prevDraw);
+        psm.setStencilMask(stencilMask == 0xFF);
     }
 
     @Override
     public void clearFramebufferAll(int framebufferId, float red, float green, float blue, float alpha, double depth, int stencil) {
+        GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, colorMaskCache);
+        boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+        int stencilMask = GL11.glGetInteger(GL11.GL_STENCIL_WRITEMASK);
         int prevDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
 
         PipelineStateManager psm = CometRenderer.getDevice().getPipelineStateManager();
 
         psm.setDrawFramebuffer(framebufferId);
+        psm.setColorMask(true, true, true, true);
+        psm.setDepthMask(true);
+        psm.setStencilMask(true);
 
         clearColorCache[0] = red;
         clearColorCache[1] = green;
@@ -147,6 +171,14 @@ public class DefaultDirectStateManager implements DirectStateManager {
         GL30.glClearBufferfi(GL30.GL_DEPTH_STENCIL, 0, (float) depth, stencil);
 
         psm.setDrawFramebuffer(prevDraw);
+        psm.setColorMask(
+                colorMaskCache.get(0) != 0,
+                colorMaskCache.get(1) != 0,
+                colorMaskCache.get(2) != 0,
+                colorMaskCache.get(3) != 0
+        );
+        psm.setDepthMask(depthMask);
+        psm.setStencilMask(stencilMask == 0xFF);
     }
 
     @Override
