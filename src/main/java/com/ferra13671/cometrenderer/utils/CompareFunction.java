@@ -1,9 +1,11 @@
 package com.ferra13671.cometrenderer.utils;
 
 import lombok.AllArgsConstructor;
+import org.apiguardian.api.API;
 import org.lwjgl.opengl.GL11;
 
 @AllArgsConstructor
+@API(status = API.Status.MAINTAINED, since = "3.1")
 public enum CompareFunction {
     NEVER(GL11.GL_NEVER),
     LESS(GL11.GL_LESS),
