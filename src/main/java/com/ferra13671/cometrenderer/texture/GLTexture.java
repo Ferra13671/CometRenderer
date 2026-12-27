@@ -180,13 +180,11 @@ public class GLTexture implements GLTex {
 
         DirectStateManager dsm = CometRenderer.getDevice().getDirectStateManager();
 
-        if (filtering != null) {
-            dsm.textureParameterInt(this, GL11.GL_TEXTURE_MAG_FILTER, filtering.id);
-            dsm.textureParameterInt(this, GL11.GL_TEXTURE_MIN_FILTER, filtering.id);
-        } else if (this.filtering != null) {
-            dsm.textureParameterInt(this, GL11.GL_TEXTURE_MAG_FILTER, TextureFiltering.DEFAULT.id);
-            dsm.textureParameterInt(this, GL11.GL_TEXTURE_MIN_FILTER, TextureFiltering.DEFAULT.id);
-        }
+        if (filtering == null)
+            filtering = TextureFiltering.DEFAULT;
+
+        dsm.textureParameterInt(this, GL11.GL_TEXTURE_MAG_FILTER, filtering.id);
+        dsm.textureParameterInt(this, GL11.GL_TEXTURE_MIN_FILTER, filtering.id);
 
         this.filtering = filtering;
     }
@@ -197,13 +195,11 @@ public class GLTexture implements GLTex {
 
         DirectStateManager dsm = CometRenderer.getDevice().getDirectStateManager();
 
-        if (wrapping != null) {
-            dsm.textureParameterInt(this, GL11.GL_TEXTURE_WRAP_S, wrapping.id);
-            dsm.textureParameterInt(this, GL11.GL_TEXTURE_WRAP_T, wrapping.id);
-        } else if (this.wrapping != null) {
-            dsm.textureParameterInt(this, GL11.GL_TEXTURE_WRAP_S, TextureWrapping.DEFAULT.id);
-            dsm.textureParameterInt(this, GL11.GL_TEXTURE_WRAP_T, TextureWrapping.DEFAULT.id);
-        }
+        if (wrapping == null)
+            wrapping = TextureWrapping.DEFAULT;
+
+        dsm.textureParameterInt(this, GL11.GL_TEXTURE_WRAP_S, wrapping.id);
+        dsm.textureParameterInt(this, GL11.GL_TEXTURE_WRAP_T, wrapping.id);
 
         this.wrapping = wrapping;
     }

@@ -13,7 +13,6 @@ import java.nio.ByteBuffer;
 @API(status = API.Status.MAINTAINED, since = "1.7.1")
 public class GpuBuffer implements Bindable, AutoCloseable {
     /** Айди буффера в OpenGL. **/
-    @Getter
     private final int id;
     /** Тип использования буффера. **/
     @Getter
@@ -55,12 +54,22 @@ public class GpuBuffer implements Bindable, AutoCloseable {
         this.target = target;
     }
 
+    public int getId() {
+        assertClosed();
+
+        return this.id;
+    }
+
     @Override
     public void bind() {
-        if (this.closed)
-            throw new IllegalStateException("GpuBuffer is closed.");
+        assertClosed();
 
         CometRenderer.getDevice().getPipelineStateManager().bindBuffer(this.target, this.id);
+    }
+
+    private void assertClosed() {
+        if (this.closed)
+            throw new IllegalStateException("GpuBuffer is closed.");
     }
 
     @Override

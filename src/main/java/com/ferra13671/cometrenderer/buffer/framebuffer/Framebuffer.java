@@ -23,7 +23,7 @@ import org.apiguardian.api.API;
  * @see FramebufferInfo
  * @see AutoCloseable
  */
-//TODO maybe Multiple Render Targets?
+//TODO maybe multiple color attachments?
 @API(status = API.Status.STABLE, since = "2.0")
 public interface Framebuffer extends AutoCloseable {
 

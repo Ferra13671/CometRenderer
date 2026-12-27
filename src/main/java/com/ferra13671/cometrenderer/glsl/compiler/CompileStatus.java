@@ -32,6 +32,6 @@ public enum CompileStatus {
             if (compileStatus.id == id)
                 return compileStatus;
 
-        return null;
+        return FAILURE;
     }
 }

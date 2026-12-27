@@ -27,9 +27,7 @@ public class FramebufferImpl implements Framebuffer {
     private final int clearStencil;
     @Getter
     private final int id;
-    @Getter
     private GLTexture colorTexture;
-    @Getter
     private GLTexture depthAndStencilTexture;
 
     private GLTexture mainTexture;
@@ -124,6 +122,16 @@ public class FramebufferImpl implements Framebuffer {
         assertClosed();
 
         return this.depthAndStencilTexture != null ? this.depthAndStencilTexture.getId() : -1;
+    }
+
+    @API(status = API.Status.INTERNAL)
+    public GLTexture getColorTexture() {
+        return this.colorTexture;
+    }
+
+    @API(status = API.Status.INTERNAL)
+    public GLTexture getDepthAndStencilTexture() {
+        return this.depthAndStencilTexture;
     }
 
     @Override

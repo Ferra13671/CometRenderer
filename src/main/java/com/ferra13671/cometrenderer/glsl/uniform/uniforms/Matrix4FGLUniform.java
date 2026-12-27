@@ -29,6 +29,8 @@ public class Matrix4FGLUniform extends GLUniform {
      * @param matrix4f матрица, которая будет записан как параметр в униформу.
      */
     public void set(Matrix4fc matrix4f) {
+        assertClosed();
+
         this.buffer.position(0);
         matrix4f.get(this.buffer);
 
@@ -37,10 +39,14 @@ public class Matrix4FGLUniform extends GLUniform {
 
     @Override
     public void upload() {
-        if (this.closed)
-            throw new IllegalStateException(String.format("Uniform[%s] is closed.", getName()));
+        assertClosed();
 
         GL20.glUniformMatrix4fv(getLocation(), false, this.buffer);
+    }
+
+    private void assertClosed() {
+        if (this.closed)
+            throw new IllegalStateException(String.format("Uniform[%s] is closed.", getName()));
     }
 
     @Override
