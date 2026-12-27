@@ -4,6 +4,7 @@ import com.ferra13671.cometrenderer.CometRenderer;
 import com.ferra13671.cometrenderer.CometTags;
 import com.ferra13671.cometrenderer.Config;
 import com.ferra13671.cometrenderer.plugins.glfw.*;
+import com.ferra13671.cometrenderer.utils.Mesa3DVersion;
 
 public final class EngineTestMain {
     public static final boolean VERBOSE = true;
@@ -25,16 +26,31 @@ public final class EngineTestMain {
 
         CometGLFW.setVSync(VsyncMode.Disabled);
 
-        System.out.println("Vendor: " + CometRenderer.getRegistry().get(CometTags.VENDOR));
-        System.out.println("GPU:    " + CometRenderer.getRegistry().get(CometTags.GPU));
-        System.out.println("GL:     " + CometRenderer.getRegistry().get(CometTags.GL_VERSION));
-        System.out.println();
+        System.out.printf(
+                """
+                Vendor: %s
+                GPU:    %s
+                GL:     %s
+                Mesa3D: %s%n
+                """,
+                CometRenderer.getRegistry().get(CometTags.VENDOR).orElse(null),
+                CometRenderer.getRegistry().get(CometTags.GPU).orElse(null),
+                CometRenderer.getRegistry().get(CometTags.GL_VERSION).orElse(null),
+                CometRenderer.getRegistry().get(CometTags.MESA_VERSION).map(m -> m == Mesa3DVersion.NONE ? null : m.version()).orElse(null)
+        );
 
         window.setLoopCallback(() -> {
-            EngineTestSuite.runAll();
+            TestSystem system = EngineTestSuite.create();
+            int failed = system.runAll();
+            TEST_FAILURES = failed;
+
             window.close();
 
             System.out.println();
+            if (failed > 0)
+                System.out.println("SUITE FINISHED WITH FAILURES: " + failed);
+            else
+                System.out.println("ALL TESTS PASSED");
             System.out.println("Total failures: " + TEST_FAILURES);
             if (TEST_FAILURES != 0)
                 System.exit(1);
