@@ -10,6 +10,34 @@ import org.lwjgl.opengl.*;
 
 import java.nio.ByteBuffer;
 
+/**
+ * Реализация {@link DirectStateManager} без {@code GL_ARB_direct_state_access}.
+ * <p>
+ * Использует классические {@code glGen*}/{@code glBind*} и сохраняет /
+ * восстанавливает глобальное состояние там, где оно затрагивается:
+ * <ul>
+ *     <li>{@link #attachFramebufferTexture} — save/restore read и draw
+ *         framebuffer bindings;</li>
+ *     <li>{@link #createSampler} — save/restore sampler binding на unit 0;</li>
+ *     <li>{@link #clearFramebufferColor}/{@code Depth}/{@code Stencil}/
+ *         {@code All} — save/restore draw framebuffer binding (для
+ *         привязки целевого FBO, т.к. {@code glClearBuffer*} работает
+ *         на bound draw FBO).</li>
+ * </ul>
+ * <p>
+ * Очистка выполняется через {@code glClearBufferfv}/{@code glClearBufferiv},
+ * которые по спецификации GL игнорируют write-маски и scissor-тест
+ * (аналогично DSA-пути).
+ * <p>
+ * Все остальные операции работают через bind-модель (mutable-хранилища,
+ * {@code glBufferData}, {@code glTexImage2D} и т.д.).
+ * <p>
+ * Доступность реализации определяется отсутствием
+ * {@code GL_ARB_direct_state_access}.
+ *
+ * @see DirectStateManager
+ * @see ARBDirectStateManager
+ */
 public class DefaultDirectStateManager implements DirectStateManager {
 
     @Override

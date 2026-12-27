@@ -10,6 +10,28 @@ import org.lwjgl.opengl.*;
 
 import java.nio.ByteBuffer;
 
+/**
+ * Реализация {@link PipelineStateManager} без кэширования.
+ * <p>
+ * <b>Назначение.</b> Используется для тестов и отладки, а также для
+ * сценариев, где кэширование нежелательно (например, при внешнем
+ * управлении состоянием API). Каждый set-метод напрямую вызывает API,
+ * get-методы читают состояние через {@code glGet*}.
+ * {@code on*Deleted} — no-op (инвалидировать нечего).
+ * <p>
+ * <b>Семантика get-методов.</b> В отличие от
+ * {@link PipelineStateManagerImpl}, get-методы возвращают
+ * <b>реальное</b> состояние API, а не кэш. Это делает класс полезным
+ * для проверки корректности кэша в {@code PipelineStateManagerImpl}:
+ * если обе реализации дают одинаковые наблюдаемые результаты, кэш
+ * работает верно.
+ * <p>
+ * <b>Не для hot-path.</b> Без кэша количество вызовов API существенно
+ * выше. Не используйте в продакшене.
+ *
+ * @see PipelineStateManagerImpl
+ * @see PipelineStateManager
+ */
 @API(status = API.Status.INTERNAL, since = "3.1")
 public class UncachedPipelineStateManager implements PipelineStateManager {
 

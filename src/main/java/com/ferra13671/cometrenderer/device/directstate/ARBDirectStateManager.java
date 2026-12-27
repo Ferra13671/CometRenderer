@@ -11,6 +11,27 @@ import org.lwjgl.opengl.GL11;
 
 import java.nio.ByteBuffer;
 
+/**
+ * Реализация {@link DirectStateManager} поверх {@code GL_ARB_direct_state_access}.
+ * <p>
+ * Использует {@code glCreate*}/{@code glNamed*}/{@code glTexture*}/
+ * {@code glClearNamedFramebuffer*} и не изменяет глобальное состояние
+ * графического API (за исключением {@link #blitFramebuffer} — для
+ * единообразия с default-путём выставляет dst как текущий draw
+ * framebuffer после копирования).
+ * <p>
+ * Очистка framebuffer'ов ({@link #clearFramebufferColor}/
+ * {@code Depth}/{@code Stencil}/{@code All}) выполняется через
+ * {@code glClearNamedFramebufferfv/iv}, которые игнорируют write-маски
+ * и scissor-тест. Методы не привязывают framebuffer — ни до, ни после
+ * очистки bound framebuffer'ы не затрагиваются.
+ * <p>
+ * Доступность реализации определяется
+ * {@code GLCapabilities.supportsDirectStateAccess()}.
+ *
+ * @see DirectStateManager
+ * @see DefaultDirectStateManager
+ */
 public class ARBDirectStateManager implements DirectStateManager {
 
     @Override

@@ -24,6 +24,59 @@ import static org.lwjgl.opengl.GL11.*;
 import static org.lwjgl.opengl.GL11.GL_NEAREST;
 import static org.lwjgl.opengl.GL11.GL_STENCIL_BUFFER_BIT;
 
+/**
+ * Низкоуровневое устройство графического API: владелец ресурсных
+ * менеджеров и {@code ResourceTracker}.
+ * <p>
+ * <b>Назначение.</b> Хранит выбранные при инициализации реализации
+ * {@link DirectStateManager}, {@link VertexFormatManager},
+ * {@link MeshBufferManager}, {@link PipelineStateManager}, а также
+ * {@link ResourceTracker} (для подсчёта живых ресурсов). Предоставляет
+ * create/delete-методы для ресурсов, координируя их с трекером и
+ * PSM-инвалидацией.
+ * <p>
+ * <b>Выбор реализаций.</b> В конструкторе:
+ * <ul>
+ *     <li>{@code DirectStateManager} — {@link ARBDirectStateManager}, если
+ *         {@code GLCapabilities.supportsDirectStateAccess()}, иначе
+ *         {@link DefaultDirectStateManager};</li>
+ *     <li>{@code VertexFormatManager} — {@code ARBVertexFormatManager}, если
+ *         {@code GLCapabilities.supportsVertexAttributeBindings()}, иначе
+ *         {@code DefaultVertexFormatManager};</li>
+ *     <li>{@code MeshBufferManager} — {@code MeshBufferManager.ARB}, если
+ *         {@code GLCapabilities.supportsBufferStorage()}, иначе
+ *         {@code MeshBufferManager.DEFAULT};</li>
+ *     <li>{@code ResourceTracker} — {@code ResourceTrackerImpl}, если
+ *         {@code Config.isTrackingResources()}, иначе
+ *         {@code NoOpResourceTracker.INSTANCE}.</li>
+ * </ul>
+ * <p>
+ * <b>Delete-координация.</b> Методы {@code delete*()} помимо собственно
+ * удаления ресурса выполняют:
+ * <ul>
+ *     <li>снятие с учёта в {@link ResourceTracker} (для счётчиков
+ *         {@code CometRenderer.get*Count()});</li>
+ *     <li>инвалидацию кэша в {@link PipelineStateManager} через
+ *         {@code on*Deleted(id)} — если ресурс был закэширован, запись
+ *         сбрасывается, чтобы драйвер не переиспользовал имя
+ *         удалённого объекта как «уже привязанное».</li>
+ * </ul>
+ * Дополнительно {@link #deleteProgram} сбрасывает {@code currentProgram},
+ * если удалённая программа была текущей.
+ * <p>
+ * <b>Мутабельность.</b> Поля-менеджеры имеют {@code @Setter} (Lombok)
+ * для возможности подмены (используется в тестах для принудительной
+ * проверки default-путей). Обычно пользователю не нужно их менять.
+ * <p>
+ * <b>Потокобезопасность.</b> Не потокобезопасен. Все вызовы должны
+ * происходить из потока, владеющего контекстом графического API.
+ *
+ * @see DirectStateManager
+ * @see VertexFormatManager
+ * @see MeshBufferManager
+ * @see PipelineStateManager
+ * @see ResourceTracker
+ */
 @Setter
 @API(status = API.Status.INTERNAL, since = "3.0")
 public class GLDevice {

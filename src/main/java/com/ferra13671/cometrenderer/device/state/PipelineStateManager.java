@@ -7,6 +7,49 @@ import com.ferra13671.cometrenderer.utils.blend.SrcFactor;
 import com.ferra13671.cometrenderer.stencil.StencilOpAction;
 import org.apiguardian.api.API;
 
+/**
+ * Кэширующий менеджер состояния графического конвейера.
+ * <p>
+ * <b>Назначение.</b> Единая точка изменения состояний конвейера
+ * (blend, depth, stencil, cull face, scissor, program, framebuffer,
+ * viewport, texture/sampler units, VAO, buffer bindings). Кэширует
+ * последнее установленное значение для каждого поля и пропускает
+ * вызовы графического API, если новое значение совпадает с
+ * закэшированным.
+ * <p>
+ * <b>Кэш и прямой доступ к API.</b> Менеджер хранит собственное
+ * представление состояния. Если пользователь изменял состояние
+ * напрямую (через {@code glEnable}/{@code glBind...} и т.п.), кэш
+ * рассинхронизируется — последующий set-вызов может пропустить вызов
+ * API, а get-вызов вернуть устаревшее значение. Прямые вызовы в обход
+ * менеджера не рекомендуются; синхронизация с реальным состоянием —
+ * задача пользователя.
+ * <p>
+ * <b>Инвалидация.</b> При удалении GL-объекта (буфер, текстура,
+ * framebuffer, sampler, VAO, program) вызывается соответствующий
+ * {@code on*Deleted(id)} — метод инвалидирует кэш, если удалённый
+ * объект был закэширован. Это предотвращает использование stale
+ * идентификаторов (драйвер может переиспользовать имя GL-объекта).
+ * Вызывается из {@link com.ferra13671.cometrenderer.device.GLDevice}.
+ * <p>
+ * <b>Реализации.</b> {@link PipelineStateManagerImpl} — кэширующий
+ * вариант (по умолчанию); {@link UncachedPipelineStateManager} — без
+ * кэша, для тестов и отладки (каждый set-вызов идёт в API, get-вызовы
+ * читают через {@code glGet*}). Контракт интерфейса одинаков для обеих
+ * реализаций.
+ * <p>
+ * <b>NULL.</b> Сентинел {@code 0} ({@link PipelineStateManagerImpl#NULL})
+ * соответствует реальному дефолту API «ничего не привязано» для
+ * framebuffer, program, VAO, буферов, sampler и texture-units. При
+ * инициализации все поля кэша выставлены в {@code 0}.
+ * <p>
+ * <b>Потокобезопасность.</b> Не потокобезопасен. Все вызовы должны
+ * происходить из потока, владеющего контекстом графического API.
+ *
+ * @see PipelineStateManagerImpl
+ * @see UncachedPipelineStateManager
+ * @see com.ferra13671.cometrenderer.device.GLDevice
+ */
 @API(status = API.Status.INTERNAL, since = "3.0")
 public interface PipelineStateManager {
 
