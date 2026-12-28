@@ -6,26 +6,62 @@ import com.ferra13671.cometrenderer.utils.tag.Tag;
 import org.apiguardian.api.API;
 
 /**
- * Фрагмент программы, который может быть добавлен любой программе.
- * Позволяет более удобным способом добавлять в множество программ одну и ту же информацию.
+ * Фрагмент программы — заранее собранный набор данных (шейдеры, униформы,
+ * теги), который можно применить к любой программе.
+ * <p>
+ * <b>Назначение.</b> Позволяет описать общую часть нескольких программ
+ * один раз и подключать её в билдер программы через
+ * {@link GLProgram#builder(GLProgramSnippet...)}. Пример — глобальный
+ * шейдерный цвет: {@link com.ferra13671.cometrenderer.CometRenderer#getColorSnippet()}
+ * — сниппет, добавляющий униформу {@code shaderColor}.
+ * <p>
+ * <b>Что копируется.</b> При применении к билдеру переносятся:
+ * <ul>
+ *     <li>имя программы ({@code NAME}), если задано в сниппете;</li>
+ *     <li>прикреплённые шейдеры ({@code COMPILED_SHADERS}) — через
+ *         {@link GLProgramBuilder#shader(com.ferra13671.cometrenderer.glsl.shader.GLShader)};</li>
+ *     <li>объявления униформ ({@code UNIFORMS}) — через
+ *         {@link GLProgramBuilder#uniform(String, com.ferra13671.cometrenderer.glsl.uniform.UniformType)};</li>
+ *     <li>вложенные сниппеты ({@code SNIPPETS}) — рекурсивно;</li>
+ *     <li>прочие теги — через {@link GLProgramBuilder#tag}.</li>
+ * </ul>
+ * <p>
+ * <b>Создание.</b> Сниппет получают из билдера программы — через
+ * {@link GLProgramBuilder#buildSnippet()}:
+ * <pre>{@code
+ * GLProgramSnippet snippet = GLProgram.builder()
+ *         .uniform("shaderColor", UniformType.VEC4)
+ *         .buildSnippet();
+ * }</pre>
+ * Тот же билдер, что и для программы, но вместо {@link GLProgramBuilder#build()}
+ * вызывается {@link GLProgramBuilder#buildSnippet()}.
+ * <p>
+ * <b>Одноразовость.</b> Сниппет можно применять к любому числу программ
+ * (переиспользование безопасно, если содержимое реестра не мутируется после
+ * создания). {@code Registry} внутри сниппета — тот же, что был в билдере,
+ * так что создание сниппета «замораживает» состояние билдера на этот момент.
  *
- * @param registry реестр данных, которые были созданы в сборщике программы.
+ * @param registry реестр данных, собранных в билдере программы.
  *
  * @see GLProgram
- * @see GLProgramSnippet
+ * @see GLProgramBuilder#buildSnippet()
+ * @see com.ferra13671.cometrenderer.CometRenderer#getColorSnippet()
  */
 @API(status = API.Status.EXPERIMENTAL, since = "1.1")
 public record GLProgramSnippet(Registry registry) {
 
     /**
-     * Применяет фрагмент программы к сборщику программы.
+     * Применяет фрагмент к сборщику программы.
+     * <p>
+     * Вызывается из {@link GLProgramBuilder} при подключении сниппета
+     * ({@code GLProgram.builder(snippet)}). Пользователю напрямую не нужен.
      *
      * @param builder сборщик программы.
      */
     @API(status = API.Status.INTERNAL)
     public void applyTo(GLProgramBuilder builder) {
         this.registry.forEachTags(tag ->
-            processTag(tag, builder)
+                processTag(tag, builder)
         );
     }
 

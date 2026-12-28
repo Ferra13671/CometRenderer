@@ -166,6 +166,7 @@ public class GLProgramBuilder extends Builder<GLProgram> {
      *
      * @return новый фрагмент программы.
      */
+    //TODO create new Registry with same tags
     public GLProgramSnippet buildSnippet() {
         return new GLProgramSnippet(this.registry);
     }

@@ -17,13 +17,45 @@ import java.util.*;
 import java.util.function.Consumer;
 
 /**
- * Объект, хранящий в себе скомпилированный набор шейдеров ({@link GLShader}), готовых к использованию для отрисовки вершин в GPU.
+ * Скомпилированная программа: набор шейдеров ({@link GLShader}) и униформ,
+ * готовая к отрисовке.
  * <p>
- * Основной набор шейдеров в программе: вершинный(Vertex) и фрагментный(Fragment).
- * Есть также дополнительные шейдеры, которые могут входить в программу: геометрический, тесселяционные и compute.
+ * <b>Состав.</b> Обычно включает вершинный и фрагментный шейдеры; также
+ * могут входить геометрический, тесселяционные ({@link com.ferra13671.cometrenderer.glsl.shader.ShaderType#TessellateControl}
+ * / {@link com.ferra13671.cometrenderer.glsl.shader.ShaderType#TessellateEvaluation}) или compute. Все шейдеры
+ * слинкованы в одну программу.
  * <p>
- * Программа также может иметь в себе униформы ({@link GLUniform}), предназначенные для передачи различных параметров для настройки обработки пикселей программой.
+ * <b>Униформы.</b> Программа содержит униформы ({@link GLUniform}),
+ * объявленные в шейдерах и/или добавленные в билдере программы. Доступ к
+ * ним — через {@link #getUniform(String, UniformType)},
+ * {@link #getUniformNullable(String, UniformType)},
+ * {@link #consumeIfUniformPresent(String, UniformType, Consumer)} и
+ * семплерную группу методов ({@link #getSampler(int)} и др.).
+ * <p>
+ * <b>Загрузка в программу.</b> Программа становится активной через
+ * {@link #bind()}. При этом загружаются:
+ * <ul>
+ *     <li>униформы, изменённые через {@code set(...)} с прошлого {@code bind}
+ *         (накоплены в {@code updatedUniforms});</li>
+ *     <li>все семплеры (текстура/семплер для unit'ов);</li>
+ *     <li>все uniform-буферы ({@link BufferUniform}).</li>
+ * </ul>
+ * Семплеры и buffer-униформы переустанавливаются на каждом {@code bind}
+ * намеренно: без этого возможна рассинхронизация состояния между
+ * программами (одна программа могла перехватить unit/биндинг, другая не
+ * переустановит).
+ * <p>
+ * <b>Жизненный цикл.</b> Создаётся через {@link #builder(GLProgramSnippet...)}.
+ * После {@link #close()} программа и все её униформы считаются закрытыми;
+ * операции на программе ({@code getId}, {@code bind}, геттеры униформ)
+ * бросают {@link IllegalStateException}. {@code close()} идемпотентен.
+ * <p>
+ * <b>Потокобезопасность.</b> Не потокобезопасен. Все вызовы — из потока
+ * графического API.
  *
+ * @see GLProgramBuilder
+ * @see GLShader
+ * @see GLUniform
  * @see CometCompiler
  */
 @API(status = API.Status.MAINTAINED, since = "1.1")
@@ -32,7 +64,7 @@ public final class GLProgram implements Program {
     /** Имя программы. **/
     @Getter
     private final String name;
-    /** Айди программы в OpenGL. **/
+    /** Айди программы в графическом API. **/
     private final int id;
     /** Фрагменты программы, добавленные в программу. **/
     @API(status = API.Status.DEPRECATED, since = "3.1")
@@ -51,6 +83,11 @@ public final class GLProgram implements Program {
     @Getter
     private boolean closed = false;
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalStateException если программа закрыта.
+     */
     @Override
     public int getId() {
         assertClosed();
@@ -59,7 +96,14 @@ public final class GLProgram implements Program {
     }
 
     /**
-     * Устанавливает данную программу в OpenGL как активную в данный момент.
+     * Делает программу активной в графическом API.
+     * <p>
+     * Загружает накопленные изменения униформ ({@code updatedUniforms}),
+     * переустанавливает все семплеры и uniform-буферы. Бинд программы
+     * кэшируется в {@code PipelineStateManager} — повторный вызов без
+     * изменения state не приводит к лишнему вызову API.
+     *
+     * @throws IllegalStateException если программа закрыта.
      */
     @Override
     public void bind() {
@@ -83,8 +127,12 @@ public final class GLProgram implements Program {
     }
 
     /**
-     * Добавляет в список программы униформу, которая была обновлена.
-     * Данный метод должен всегда вызываться в реализации униформы в том случае, когда данные в них были обновлены, что бы изменения были загружены на GPU.
+     * Добавляет униформу в список обновлённых.
+     * <p>
+     * Должен вызываться в реализациях {@code GLUniform.set*(...)} для того,
+     * чтобы изменения были загружены в GPU при следующем {@link #bind()}.
+     * Дубли не дедуплицируются (одна униформа может быть добавлена
+     * несколько раз).
      *
      * @param uniform униформа, которая была обновлена.
      *
@@ -98,12 +146,17 @@ public final class GLProgram implements Program {
 
     /**
      * Возвращает униформу программы с данным именем и типом.
-     * Если униформа с данной конфигурацией не существует в программе, то метод вызовет ошибку.
+     * <p>
+     * Если униформы с таким именем нет — бросает
+     * {@link com.ferra13671.cometrenderer.exceptions.impl.NoSuchUniformException}.
      *
      * @param name имя требуемой униформы.
      * @param type тип требуемой униформы.
      * @param <T> униформа.
      * @return требуемая униформа.
+     *
+     * @throws RuntimeException если униформа не найдена.
+     * @throws IllegalStateException если программа закрыта.
      *
      * @see GLUniform
      * @see UniformType
@@ -122,12 +175,21 @@ public final class GLProgram implements Program {
 
     /**
      * Возвращает униформу программы с данным именем и типом.
-     * Если униформа с данной конфигурацией не существует в программе, то метод вернет null.
+     * <p>
+     * Если униформы с таким именем нет — возвращает {@code null}.
+     * <p>
+     * <b>Внимание:</b> тип возвращаемой униформы проверяется только по
+     * контракту — если униформа с этим именем есть, но объявлена с другим
+     * типом, поведение не определено (в текущей реализации вернётся
+     * униформа фактического типа; приведение к {@code T} может привести
+     * к {@link ClassCastException} позже).
      *
      * @param name имя требуемой униформы.
      * @param type тип требуемой униформы.
      * @param <T> униформа.
-     * @return требуемая униформа либо null, если таковая не была найдена.
+     * @return требуемая униформа либо {@code null}, если таковой нет.
+     *
+     * @throws IllegalStateException если программа закрыта.
      *
      * @see GLUniform
      * @see UniformType
@@ -142,12 +204,17 @@ public final class GLProgram implements Program {
     }
 
     /**
-     * Если требуемая униформа существует в программе, то будет выполнен данный метод с ней.
+     * Если униформа с таким именем существует в программе — передаёт её
+     * в {@code consumer}.
+     * <p>
+     * Эквивалентно {@code T u = getUniformNullable(name, type); if (u != null) consumer.accept(u);}.
      *
      * @param name имя требуемой униформы.
      * @param type тип требуемой униформы.
-     * @param consumer метод, который выполнится в том случае, если требуемая униформа существует в программе.
+     * @param consumer метод, который выполнится с униформой, если она есть.
      * @param <T> униформа.
+     *
+     * @throws IllegalStateException если программа закрыта.
      *
      * @see GLUniform
      * @see UniformType
@@ -163,11 +230,18 @@ public final class GLProgram implements Program {
     }
 
     /**
-     * Возвращает семплер программы с данным айди.
-     * Если семплер с данным айди не существует в программе, то метод вызовет ошибку.
+     * Возвращает семплер программы по его индексу в списке семплеров.
+     * <p>
+     * Индекс — порядок объявления семплеров в программе (семплеры
+     * шейдеров в порядке добавления шейдеров, затем семплеры программы).
+     * Если семплера с данным индексом нет — бросает
+     * {@link com.ferra13671.cometrenderer.exceptions.impl.NoSuchUniformException}.
      *
-     * @param samplerId айди требуемого семплера.
+     * @param samplerId индекс требуемого семплера.
      * @return требуемый семплер.
+     *
+     * @throws RuntimeException если семплер не найден.
+     * @throws IllegalStateException если программа закрыта.
      *
      * @see SamplerUniform
      */
@@ -183,11 +257,13 @@ public final class GLProgram implements Program {
     }
 
     /**
-     * Возвращает семплер программы с данным айди.
-     * Если семплер с данным айди не существует в программе, то метод вернет null.
+     * Возвращает семплер программы по его индексу, либо {@code null},
+     * если семплера с таким индексом нет.
      *
-     * @param samplerId айди требуемого семплера.
-     * @return требуемый семплер либо null, если такового не было найдено.
+     * @param samplerId индекс требуемого семплера.
+     * @return требуемый семплер либо {@code null}.
+     *
+     * @throws IllegalStateException если программа закрыта.
      *
      * @see SamplerUniform
      */
@@ -200,10 +276,13 @@ public final class GLProgram implements Program {
     }
 
     /**
-     * Если требуемый семплер существует в программе, то будет выполнен данный метод с ним.
+     * Если семплер с данным индексом существует в программе — передаёт
+     * его в {@code consumer}.
      *
-     * @param samplerId айди требуемого семплера.
-     * @param consumer метод, который выполнится в том случае, если требуемый семплер существует в программе.
+     * @param samplerId индекс требуемого семплера.
+     * @param consumer метод, который выполнится с семплером, если он есть.
+     *
+     * @throws IllegalStateException если программа закрыта.
      *
      * @see SamplerUniform
      */
@@ -222,6 +301,15 @@ public final class GLProgram implements Program {
             throw new IllegalStateException(String.format("Program[%s] is closed.", getName()));
     }
 
+    /**
+     * Освобождает ресурсы программы и всех её униформ.
+     * <p>
+     * Идемпотентен: повторные вызовы не дают эффекта. После закрытия
+     * операции на программе (кроме {@link #isClosed()}) бросают
+     * {@link IllegalStateException}. Удаление программы в графическом API
+     * также сбрасывает {@code CometRenderer.getCurrentProgram()}, если
+     * закрытая программа была текущей.
+     */
     @Override
     public void close() {
         if (!this.closed) {
@@ -237,6 +325,19 @@ public final class GLProgram implements Program {
         }
     }
 
+    /**
+     * Создаёт новый builder программы.
+     * <p>
+     * Переданные {@code snippets} применяются к builder'у до начала
+     * добавления шейдеров/униформ (см. {@link GLProgramSnippet}).
+     * Удобно для подключения общих фрагментов (например,
+     * {@link com.ferra13671.cometrenderer.CometRenderer#getColorSnippet()}).
+     *
+     * @param snippets фрагменты программы (могут отсутствовать).
+     * @return новый builder.
+     *
+     * @see GLProgramBuilder
+     */
     public static GLProgramBuilder builder(GLProgramSnippet... snippets) {
         return new GLProgramBuilder(snippets);
     }
