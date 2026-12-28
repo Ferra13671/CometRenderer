@@ -163,11 +163,11 @@ public class GLProgramBuilder extends Builder<GLProgram> {
 
     /**
      * Собирает все данные в сборщике в новый фрагмент программы.
+     * После создания фрагмента сборщик можно продолжить использовать.
      *
      * @return новый фрагмент программы.
      */
-    //TODO create new Registry with same tags
     public GLProgramSnippet buildSnippet() {
-        return new GLProgramSnippet(this.registry);
+        return new GLProgramSnippet(new Registry(this.registry));
     }
 }
