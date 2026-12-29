@@ -592,7 +592,8 @@ public class CometRenderer {
      *
      * @param clearStencil значение, которым будет заполнен stencil-буфер
      */
-    @API(status = API.Status.MAINTAINED, since = "3.0")
+    @Deprecated(forRemoval = true)
+    @API(status = API.Status.DEPRECATED, since = "3.1")
     public void clearStencil(int clearStencil) {
         device.getPipelineStateManager().setStencilMask(true);
         GL11.glClearStencil(clearStencil);

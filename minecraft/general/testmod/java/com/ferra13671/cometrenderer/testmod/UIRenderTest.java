@@ -181,7 +181,7 @@ public final class UIRenderTest {
                 .tryDraw()
                 .close();
 
-        CometRenderer.clearStencil(0);
+        CRM.getMainFramebuffer().clearStencil();
         CometRenderer.disableStencil();
     }
 

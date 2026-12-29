@@ -267,7 +267,6 @@ public final class PipelineStateTestGroup extends TestGroup {
             assertEquals(GL11.GL_FILL, glGetInteger(GL11.GL_POLYGON_MODE), "polygon FILL");
             assertNoGlError("setPolygonMode FILL");
 
-            CometRenderer.clearStencil(0);
             assertNoGlError("public state API");
             resetRendererState();
         });
