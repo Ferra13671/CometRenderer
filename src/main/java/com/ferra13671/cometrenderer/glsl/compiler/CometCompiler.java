@@ -22,12 +22,60 @@ import org.lwjgl.opengl.GL31;
 import java.util.*;
 import java.util.regex.Pattern;
 
+/**
+ * Компилятор шейдеров и программ, а также менеджер расширений компилятора.
+ * <p>
+ * <b>Назначение.</b> Точка входа для двух операций:
+ * <ul>
+ *     <li>{@link #compileShader} — компилирует один шейдер (вершинный,
+ *         фрагментный и т.д.) в {@link GLShader}. Исходник проходит
+ *         предобработку: удаление комментариев, применение
+ *         зарегистрированных {@link CompilerExtension};</li>
+ *     <li>{@link #compileProgram} — линкует набор шейдеров в
+ *         {@link GLProgram}, разрешает униформы (включая семплеры и
+ *         uniform-буферы) и назначает им unit'ы/биндинги.</li>
+ * </ul>
+ * Пользователь обычно не вызывает эти методы напрямую — за него это делают
+ * {@link com.ferra13671.cometrenderer.glsl.shader.GLShaderBuilder} и
+ * {@link com.ferra13671.cometrenderer.glsl.GLProgramBuilder}.
+ * <p>
+ * <b>Расширения.</b> Через {@link #addExtensions} можно зарегистрировать
+ * {@link CompilerExtension} — хуки, вмешивающиеся в предобработку исходника
+ * (например, для добавления кода, макросов, инъекции униформ). Применяются
+ * в порядке регистрации; при добавлении расширения с уже существующим
+ * именем — предупреждение и перезапись.
+ * <p>
+ * <b>EXPERIMENTAL.</b> API расширений и предобработки может меняться без
+ * предупреждения. Обычная компиляция ({@code compileShader} / {@code compileProgram})
+ * — стабильная часть.
+ * <p>
+ * <b>Потокобезопасность.</b> {@code compile*} — не потокобезопасны (используют
+ * общее состояние графического API). Регистрация/чтение расширений —
+ * глобальное состояние, тоже не потокобезопасно.
+ *
+ * @see GLSLFileEntry
+ * @see CompilerExtension
+ * @see GLShader
+ * @see GLProgram
+ */
 @API(status = API.Status.EXPERIMENTAL, since = "1.3")
 @UtilityClass
 public class CometCompiler {
     private final Map<String, CompilerExtension> extensions = new LinkedHashMap<>();
+    /** Имя типа файла по умолчанию для {@link GLSLFileEntry#load} (записывается в {@code TYPE}-тег реестра). */
     public final String DEFAULT_GLSL_FILE_ENTRY = "DEFAULT";
 
+    /**
+     * Регистрирует расширения компилятора.
+     * <p>
+     * Расширения применяются к шейдерам и программам в порядке регистрации.
+     * При попытке добавить расширение с уже существующим именем — пишется
+     * предупреждение через {@link com.ferra13671.cometrenderer.utils.Logger} (см.
+     * {@link Warnings#onDoubleCompilerExtensionAddition(String)}), новое
+     * значение перезаписывает старое.
+     *
+     * @param extensions расширения для регистрации.
+     */
     public void addExtensions(@NonNull CompilerExtension... extensions) {
         for (CompilerExtension extension : extensions) {
             if (CometCompiler.extensions.containsKey(extension.getName()))
@@ -37,14 +85,57 @@ public class CometCompiler {
         }
     }
 
+    /**
+     * Возвращает зарегистрированное расширение по имени.
+     *
+     * @param name имя расширения.
+     * @return расширение, либо {@link Optional#empty()}, если не найдено.
+     */
     public Optional<CompilerExtension> getExtension(@NonNull String name) {
         return Optional.ofNullable(extensions.get(name));
     }
 
+    /**
+     * Возвращает все зарегистрированные расширения в порядке регистрации.
+     *
+     * @return неизменяемая коллекция расширений.
+     */
     public Collection<CompilerExtension> getExtensions() {
         return extensions.values();
     }
 
+    /**
+     * Компилирует программу из реестра, собранного билдером программы.
+     * <p>
+     * Шаги:
+     * <ol>
+     *     <li>Создаёт программу в графическом API;</li>
+     *     <li>Аттачит все шейдеры из реестра ({@code COMPILED_SHADERS}) и
+     *         собирает объявления униформ: сначала униформы шейдеров в
+     *         порядке добавления шейдеров, затем униформы самой программы;</li>
+     *     <li>Линкует программу; при ошибке — бросает
+     *         {@link com.ferra13671.cometrenderer.exceptions.impl.compile.CompileProgramException}
+     *         с info-log'ом;</li>
+     *     <li>Разрешает каждую униформу через {@code glGetUniformLocation}
+     *         (отсутствующая униформа — ошибка
+     *         {@link com.ferra13671.cometrenderer.exceptions.impl.NoSuchUniformException},
+     *         кроме {@link BufferUniform});</li>
+     *     <li>Назначает семплерам unit'ы (последовательно с 0), а
+     *         uniform-буферам — индексы биндинга (последовательно с 0) и
+     *         вызывает {@code glUniformBlockBinding}.</li>
+     * </ol>
+     * <b>Уборка при ошибках.</b> При любом исключении в процессе компиляции
+     * программа удаляется из графического API.
+     * <p>
+     * Обычно вызывается из {@link com.ferra13671.cometrenderer.glsl.GLProgramBuilder#build()}.
+     *
+     * @param registry реестр, собранный билдером программы (содержит
+     *                {@code NAME}, {@code COMPILED_SHADERS}, {@code UNIFORMS}).
+     * @return скомпилированная программа.
+     *
+     * @throws RuntimeException если компиляция/линковка не удалась или
+     *         униформа не найдена.
+     */
     @API(status = API.Status.INTERNAL)
     public GLProgram compileProgram(@NonNull Registry registry) {
         String name = registry.get(CometTags.NAME).orElseThrow();
@@ -123,6 +214,36 @@ public class CometCompiler {
         }
     }
 
+    /**
+     * Компилирует один шейдер.
+     * <p>
+     * Шаги:
+     * <ol>
+     *     <li>Копирует теги, перечисленные в {@code TAGS_TO_COPY} из
+     *         {@code builderRegistry} в новый реестр шейдера ({@code shaderRegistry});</li>
+     *     <li>Копирует исходник ({@link GLSLFileEntry}), применяет
+     *         предобработку ({@link #processContent}): удаление комментариев,
+     *         regex-расширения, {@link CompilerExtension#processCompile};</li>
+     *     <li>Создаёт шейдер, загружает исходник, компилирует;</li>
+     *     <li>При ошибке — бросает
+     *         {@link com.ferra13671.cometrenderer.exceptions.impl.compile.CompileShaderException}
+     *         с info-log'ом и исходником;</li>
+     *     <li>Если в конфиге включён {@code logShaderSources} — логирует
+     *         исходник через {@link com.ferra13671.cometrenderer.utils.Logger}.</li>
+     * </ol>
+     * <b>Уборка при ошибках.</b> При любом исключении шейдер удаляется из
+     * графического API.
+     * <p>
+     * Обычно вызывается из
+     * {@link com.ferra13671.cometrenderer.glsl.shader.GLShaderBuilder#build()}.
+     *
+     * @param shaderEntry исходный файл шейдера (имя, контент, теги).
+     * @param shaderType тип шейдера.
+     * @param builderRegistry реестр билдера шейдера (содержит {@code TAGS_TO_COPY}).
+     * @return скомпилированный шейдер.
+     *
+     * @throws RuntimeException если компиляция не удалась.
+     */
     @NonNull
     @API(status = API.Status.INTERNAL)
     public GLShader compileShader(GLSLFileEntry shaderEntry, ShaderType shaderType, Registry builderRegistry) {
@@ -172,6 +293,25 @@ public class CometCompiler {
         }
     }
 
+    /**
+     * Применяет предобработку к содержимому шейдера.
+     * <p>
+     * Порядок:
+     * <ol>
+     *     <li>Удаление комментариев ({@link #removeComments});</li>
+     *     <li>Применение всех regex-расширений
+     *         ({@link RegexCompilerProcessor#processContent});</li>
+     *     <li>Вызов {@link CompilerExtension#processCompile} для каждого
+     *         зарегистрированного расширения в порядке регистрации.</li>
+     * </ol>
+     * <b>Внимание:</b> удаление комментариев вызывается ещё раз внутри
+     * {@code RegexCompilerProcessor} (после regex-обработки) — так гарантируется,
+     * что комментарии, добавленные расширениями или оставшиеся от них, тоже
+     * будут удалены до передачи исходника в компилятор.
+     *
+     * @param shaderRegistry реестр шейдера (содержит {@code CONTENT}).
+     * @param builderRegistry реестр билдера шейдера.
+     */
     @API(status = API.Status.INTERNAL)
     public void processContent(@NonNull Registry shaderRegistry, @NonNull Registry builderRegistry) {
         removeComments(shaderRegistry);
@@ -181,6 +321,17 @@ public class CometCompiler {
             extension.processCompile(shaderRegistry, builderRegistry);
     }
 
+    /**
+     * Удаляет комментарии из содержимого шейдера ({@code CONTENT}).
+     * <p>
+     * Порядок важен: сначала удаляются блочные комментарии
+     * ({@code /* ... * /}, non-greedy), затем строчные ({@code // ...}).
+     * Обратный порядок дал бы баг на конструкциях вида
+     * {@code /* // foo * /} — строчный комментарий съел бы остаток строки
+     * внутри блочного.
+     *
+     * @param glslFileRegistry реестр с {@code CONTENT}-тегом.
+     */
     @API(status = API.Status.INTERNAL)
     void removeComments(@NonNull Registry glslFileRegistry) {
         GLSLContent content = glslFileRegistry.get(CometTags.CONTENT).orElseThrow();

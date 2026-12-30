@@ -40,6 +40,7 @@
 - [ ] [main] [gl] Texture compression (`GL_EXT_texture_compression_s3tc` / `GL_ARB_texture_compression_bptc` / `GL_KHR_texture_compression_astc_ldr`)
 
 ### Shaders / compiler
+- [ ] [main] Compiler API -> MAINTAINED
 - [ ] [main] Parallel shader compilation
     - [ ] [gl] `KHR_parallel_shader_compile` / `ARB_parallel_shader_compile`
     - [ ] [gl] Multiple shared contexts
